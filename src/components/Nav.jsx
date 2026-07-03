@@ -147,7 +147,10 @@ export default function Nav() {
               borderBottom: '1px solid #f0ece6',
             }}>{l.label}</Link>
           ))}
-          <a href={appUrl()} className="btn-primary" style={{ marginTop: 16, width: '100%', justifyContent: 'center' }}>
+          <div style={{ padding: '16px 0 4px' }}>
+            <RegionPicker />
+          </div>
+          <a href={appUrl()} className="btn-primary" style={{ marginTop: 12, width: '100%', justifyContent: 'center' }}>
             {isSV ? 'Usar la app →' : 'Try the app →'}
           </a>
         </div>
