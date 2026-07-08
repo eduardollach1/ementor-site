@@ -1,6 +1,89 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useMarket, MARKETS } from '../context/MarketContext';
+import { getSessionId } from '../lib/session';
+
+function RequestCountryRow() {
+  const [openForm, setOpenForm] = useState(false);
+  const [country, setCountry] = useState('');
+  const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+
+  async function submit() {
+    if (!country.trim() || !email.trim() || submitting) return;
+    setSubmitting(true);
+    try {
+      await fetch('https://app.ementor.ai/api/expansion-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          requested: country.trim(),
+          requestType: 'Country',
+          email: email.trim(),
+          source: 'marketing-site/region-picker',
+          sessionId: getSessionId(),
+        }),
+      });
+    } catch (e) {
+      // best-effort — don't block the UI on network failure
+    }
+    setSubmitting(false);
+    setDone(true);
+  }
+
+  if (done) {
+    return (
+      <div style={{ padding: '10px 14px', fontSize: 12.5, color: '#1a8a5a', lineHeight: 1.4 }}>
+        Thanks! We'll let you know when it's ready.
+      </div>
+    );
+  }
+
+  if (!openForm) {
+    return (
+      <button onClick={() => setOpenForm(true)} style={{
+        width: '100%', textAlign: 'left',
+        display: 'flex', alignItems: 'center', gap: 10,
+        padding: '10px 14px', border: 'none', cursor: 'pointer',
+        background: '#fff', fontSize: 13, fontWeight: 500, color: '#6b6b6b',
+        borderTop: '1px solid #f0ece6',
+      }}>
+        <span style={{ fontSize: 18 }}>🌍</span>
+        <span style={{ flex: 1 }}>We'll add your Country →</span>
+      </button>
+    );
+  }
+
+  return (
+    <div style={{ padding: '10px 14px', borderTop: '1px solid #f0ece6', display: 'flex', flexDirection: 'column', gap: 6 }} onClick={e => e.stopPropagation()}>
+      <input
+        placeholder="Which country?"
+        value={country}
+        onChange={e => setCountry(e.target.value)}
+        style={{ width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid #e2ddd6', fontSize: 12.5, outline: 'none' }}
+      />
+      <input
+        type="email"
+        placeholder="Email (so we can let you know)"
+        value={email}
+        onChange={e => setEmail(e.target.value)}
+        style={{ width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid #e2ddd6', fontSize: 12.5, outline: 'none' }}
+      />
+      <button
+        onClick={submit}
+        disabled={!country.trim() || !email.trim() || submitting}
+        style={{
+          width: '100%', padding: '7px 10px', borderRadius: 6, border: 'none',
+          background: '#1a8a5a', color: '#fff', fontSize: 12.5, fontWeight: 600,
+          cursor: 'pointer', opacity: (!country.trim() || !email.trim() || submitting) ? 0.5 : 1,
+        }}
+      >
+        Submit
+      </button>
+    </div>
+  );
+}
 
 function RegionPicker() {
   const [open, setOpen] = useState(false);
@@ -58,6 +141,7 @@ function RegionPicker() {
               {market.key === m.key && !m.soon && <span style={{ fontSize: 11, color: '#1a8a5a' }}>✓</span>}
             </button>
           ))}
+          <RequestCountryRow />
         </div>
       )}
     </div>
