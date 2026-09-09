@@ -1,22 +1,24 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMarket } from '../context/MarketContext';
+import { sendLead } from '../lib/leads';
 
 const CONTENT = {
   en: {
-    badge: 'Now in early access · Bay Area & El Salvador',
-    hero: 'Every great business\nhas a mentor.',
-    heroSub: 'eMentor gives every small business owner the guidance that used to cost $400/hour — whether you\'re planning your launch or already open and looking to grow.',
-    heroTagline: 'Your venture score. Your break-even plan. Your roadmap. In 5 minutes.',
+    badge: 'Now in early access · United States, El Salvador, Kenya, Tanzania',
+    hero: 'Know your odds.\nThen improve them.',
+    heroSub: 'An honest score for your idea, from real local data — and the five things that improve your odds. Whether you are planning a launch or already open and fighting to grow.',
+    heroTagline: "We'll say no when the numbers say no — and show you how to test cheaply before you commit.",
     heroCta: 'Get my venture score →',
     heroSub2: 'See how it works',
-    heroFine: 'No sign-up required · Takes 2 minutes · 9 venture types',
+    heroFine: 'No sign-up required · Takes 2 minutes · 40 venture types across 4 countries',
     stats: [
-      { number: '50%',  label: 'of small businesses fail in year 1' },
-      { number: '82%',  label: 'fail due to cash flow problems' },
-      { number: '550M', label: 'small businesses globally' },
-      { number: '$0',   label: 'personalized advisors for most of them' },
+      { number: '1 in 5',  label: 'new businesses close in their first year' },
+      { number: '1 in 2',  label: 'are gone within five years' },
+      { number: '400M+',   label: 'micro and small businesses worldwide' },
+      { number: '$0',      label: 'most of them have ever spent on advice' },
     ],
+    statsNote: 'Survival rates: U.S. Bureau of Labor Statistics, Business Employment Dynamics. Business count: World Bank MSME estimates.',
     whoTitle1: 'Starting out', whoTitle2: 'Already open',
     who1: [
       ['Should I do this?', 'Know your odds before you invest your savings.'],
@@ -35,115 +37,122 @@ const CONTENT = {
     howSub: 'No spreadsheets. No MBA required. Just answer a few questions and get a plan built for your specific business.',
     steps: [
       { title: 'Answer 5 questions', desc: 'Your venture type, city, capital, and team size. Takes under 2 minutes.' },
-      { title: 'Get your venture score', desc: 'A 0–100 score backed by local market data, competition analysis, and financial modeling.' },
+      { title: 'Get your eMentor Score', desc: 'A 0–100 score backed by local market data, competition analysis and financial modelling — including a low one, if that is what the numbers say.' },
       { title: 'Build your plan', desc: 'A 90-day action plan, break-even tracker, and improvement roadmap built for your business.' },
     ],
     howLink: 'See the full product walkthrough →',
-    featLabel: 'Built for you',
-    featTitle: 'Everything a small business owner needs',
+    featLabel: 'The five',
+    featTitle: 'One score, and five ways to improve it',
     features: [
-      { icon: '📊', title: 'Venture Score', desc: 'Know your odds before you invest. A data-driven score that accounts for local competition, demographics, capital, and your experience.' },
-      { icon: '📈', title: 'Break-Even Tracker', desc: 'See exactly when your business turns profitable — week by week. Know your cash runway and what it takes to survive the first 90 days.' },
-      { icon: '🗓️', title: '90-Day Action Plan', desc: 'A step-by-step launch plan tailored to your venture type — from permits and location to staffing and your first marketing push.' },
-      { icon: '🤖', title: 'yourMentor AI', desc: 'An AI advisor available 24/7 that knows your business, your market, and your plan. Ask anything — it answers like a seasoned business mentor.' },
+      { icon: '📊', title: 'eMentor Score', desc: 'Know if it will work, and where. A 0–100 score built from local competition, demographics, your capital and your experience — not a generic calculator.' },
+      { icon: '🧠', title: 'yourMentor', desc: 'AI and human mentors working from your actual numbers, not generic advice. Ask anything, any time.' },
+      { icon: '💵', title: 'eM Loans', desc: 'How much you need, what your weekly record shows a lender, and a straight answer when borrowing is not the right move yet.' },
+      { icon: '🛒', title: 'eM Marketplace', desc: 'Trusted suppliers at better prices — everything you need to buy, from learning through growing.' },
+      { icon: '👥', title: 'eM Community', desc: "Ask people who have already done it. What you share never reaches anyone who would compete with you nearby." },
     ],
-    venturesLabel: 'Built for 9 venture types — more coming soon',
+    venturesLabel: 'Modelled venture by venture — 40 types across four countries',
     ventures: [
       { emoji: '🌮', label: 'Taqueria' }, { emoji: '☕', label: 'Café' }, { emoji: '🍕', label: 'Pizzeria' },
       { emoji: '🛒', label: 'Grocery' }, { emoji: '🔨', label: 'Hardware' }, { emoji: '🎨', label: 'Craft Store' },
       { emoji: '✂️', label: 'Hair Salon' }, { emoji: '💼', label: 'Financial' }, { emoji: '⚖️', label: 'Legal' },
     ],
-    quotesLabel: 'Early feedback',
-    quotesTitle: 'What early testers are saying',
-    quotes: [
-      { text: "I had no idea my break-even was week 9, not week 4. eMentor saved me from a cash crisis.", author: "Early tester, East Palo Alto" },
-      { text: "The 90-day plan alone is worth it. It's like having a business consultant in your pocket.", author: "Early tester, Redwood City" },
-      { text: "I changed my city choice after seeing the score difference. That decision probably saved my business.", author: "Early tester, San Jose" },
+    quotesLabel: 'What makes this different',
+    quotesTitle: 'Two promises',
+    promises: [
+      { title: "We'll say no when the numbers say no.", text: 'A score that only ever encourages you is worth nothing. If a place or an idea does not work, the app says so — and shows you what would change it.' },
+      { title: 'We never ask what you sell.', text: 'Your revenue is yours. We ask for four numbers a week and never for your takings — what you buy tells us the direction of a business without you having to expose it.' },
     ],
     invLabel: 'For investors & partners',
     invTitle: 'The AI advisor that levels the playing field for small business.',
-    invP1: '550 million small businesses globally. Most have never had access to a real business advisor — someone who could tell them their odds, their break-even, and their next move.',
+    invP1: 'More than 400 million micro and small businesses worldwide. Most have never had access to a real business advisor — someone who could tell them their odds, their break-even, and their next move.',
     invP2: 'eMentor is that mentor — for the founder who hasn\'t launched yet, and for the owner who\'s already open and fighting to break even. Institutional-quality guidance, at $0 to start.',
     invCta: 'Request investor deck →',
     invLink: 'Learn about the mission',
-    ctaTitle: 'Your mentor is waiting.',
-    ctaSub: 'Launching or already open — get your venture score, your break-even plan, and your roadmap for free. No credit card, no commitment.',
+    ctaTitle: 'Find out where you stand.',
+    ctaSub: 'Launching or already open — your eMentor Score, your break-even plan and your roadmap, free. No credit card, no commitment.',
+    ctaNamePlaceholder: 'Your name',
     ctaPlaceholder: 'your@email.com',
+    ctaSending: 'Sending…',
+    ctaError: "That did not save. Please tell us what this says, or just start in the app:",
     ctaBtn: 'Get early access',
     ctaSuccess: "You're on the list!",
     ctaSuccessSub: "We'll be in touch soon. Try the app now →",
     ctaFine: 'Or try the app right now — no sign-up needed.',
   },
   es: {
-    badge: 'En acceso anticipado · Bay Area y El Salvador',
-    hero: 'Todo gran negocio\ntiene un mentor.',
-    heroSub: 'eMentor da a cada dueño de negocio la orientación que antes costaba $400/hora — ya sea que estés planeando tu lanzamiento o ya estés abierto y quieras crecer.',
-    heroTagline: 'Tu puntaje de negocio. Tu plan de equilibrio. Tu hoja de ruta. En 5 minutos.',
+    badge: 'En acceso anticipado · Estados Unidos, El Salvador, Kenia y Tanzania',
+    hero: 'Conocé tus probabilidades.\nDespués, mejoralas.',
+    heroSub: 'Un puntaje honesto para tu idea, con datos locales reales — y las cinco cosas que mejoran tus probabilidades. Ya sea que estés planeando abrir o que ya estés abierto y peleando por crecer.',
+    heroTagline: 'Te decimos que no cuando los números dicen que no — y te mostramos cómo probarlo barato antes de comprometerte.',
     heroCta: 'Obtener mi puntaje →',
     heroSub2: 'Ver cómo funciona',
-    heroFine: 'Sin registro · Toma 2 minutos · 8 tipos de negocio',
+    heroFine: 'Sin registro · Toma 2 minutos · 40 tipos de negocio en 4 países',
     stats: [
-      { number: '50%',  label: 'de los negocios fracasan en el primer año' },
-      { number: '82%',  label: 'fracasan por problemas de flujo de caja' },
-      { number: '550M', label: 'pequeños negocios en el mundo' },
-      { number: '$0',   label: 'asesores personalizados para la mayoría' },
+      { number: '1 de 5', label: 'negocios nuevos cierran en su primer año' },
+      { number: '1 de 2', label: 'ya no existen a los cinco años' },
+      { number: '400M+',  label: 'micro y pequeños negocios en el mundo' },
+      { number: '$0',     label: 'es lo que la mayoría ha gastado en asesoría' },
     ],
+    statsNote: 'Supervivencia: Bureau of Labor Statistics de EE. UU. Cantidad de negocios: estimaciones del Banco Mundial.',
     whoTitle1: 'Empezando', whoTitle2: 'Ya abierto',
     who1: [
-      ['¿Debo hacerlo?', 'Conoce tus probabilidades antes de invertir tus ahorros.'],
-      ['¿Tengo suficiente capital?', 'Ve tu semana de equilibrio y tu margen de efectivo.'],
-      ['¿Es la zona o idea correcta?', 'Compara puntajes y encuentra tu mejor camino.'],
+      ['¿Lo hago o no?', 'Conocé tus probabilidades antes de invertir tus ahorros.'],
+      ['¿Tengo suficiente capital?', 'Mirá tu semana de equilibrio y cuánto efectivo te alcanza.'],
+      ['¿Es la zona o la idea correcta?', 'Compará puntajes y encontrá tu mejor camino.'],
     ],
     who2: [
-      ['¿Por qué aún no llego al equilibrio?', 'Ve exactamente cuándo tu negocio será rentable y qué te lo impide.'],
-      ['¿Cómo puedo crecer desde aquí?', 'Obtén 6 mejoras ordenadas por impacto en ganancias mensuales.'],
-      ['¿Debo pivotar o seguir el rumbo?', 'Puntúa tu negocio actual y compara alternativas.'],
+      ['¿Por qué todavía no llego al equilibrio?', 'Mirá exactamente cuándo tu negocio se vuelve rentable y qué te lo está impidiendo.'],
+      ['¿Cómo crezco desde acá?', 'Obtené 6 mejoras ordenadas por su impacto en la ganancia mensual.'],
+      ['¿Cambio de rumbo o sigo?', 'Puntuá tu negocio actual y compará alternativas.'],
     ],
-    who1Cta: 'Obtener mi puntaje antes de abrir →',
-    who2Cta: 'Ayúdame a hacer crecer mi negocio →',
+    who1Cta: 'Obtené mi puntaje antes de abrir →',
+    who2Cta: 'Ayudame a hacer crecer mi negocio →',
     howLabel: 'Simple por diseño',
     howTitle: 'De idea a plan de acción en 5 minutos',
-    howSub: 'Sin hojas de cálculo. Sin título universitario. Solo responde unas preguntas y obtén un plan hecho para tu negocio específico.',
+    howSub: 'Sin hojas de cálculo. Sin título universitario. Respondé unas preguntas y recibí un plan hecho para tu negocio.',
     steps: [
-      { title: 'Responde 5 preguntas', desc: 'Tu tipo de negocio, zona, capital y tamaño de equipo. Toma menos de 2 minutos.' },
-      { title: 'Obtén tu puntaje', desc: 'Un puntaje de 0–100 respaldado por datos de mercado local, análisis de competencia y modelo financiero.' },
-      { title: 'Construye tu plan', desc: 'Un plan de acción de 90 días, rastreador de punto de equilibrio y hoja de ruta de mejoras para tu negocio.' },
+      { title: 'Respondé 5 preguntas', desc: 'Tu tipo de negocio, zona, capital y tamaño de equipo. Toma menos de 2 minutos.' },
+      { title: 'Obtené tu Puntaje eMentor', desc: 'Un puntaje de 0 a 100 respaldado por datos del mercado local, análisis de competencia y modelo financiero — incluso uno bajo, si eso dicen los números.' },
+      { title: 'Construí tu plan', desc: 'Un plan de acción de 90 días, seguimiento del punto de equilibrio y una hoja de ruta de mejoras para tu negocio.' },
     ],
     howLink: 'Ver el recorrido completo del producto →',
-    featLabel: 'Hecho para ti',
-    featTitle: 'Todo lo que un dueño de negocio necesita',
+    featLabel: 'Las cinco',
+    featTitle: 'Un puntaje, y cinco formas de mejorarlo',
     features: [
-      { icon: '📊', title: 'Puntaje de Negocio', desc: 'Conoce tus probabilidades antes de invertir. Un puntaje basado en datos que considera la competencia local, demografía, capital y tu experiencia.' },
-      { icon: '📈', title: 'Rastreador de Equilibrio', desc: 'Ve exactamente cuándo tu negocio será rentable — semana a semana. Conoce tu margen de efectivo y qué se necesita para sobrevivir los primeros 90 días.' },
-      { icon: '🗓️', title: 'Plan de Acción 90 Días', desc: 'Un plan de lanzamiento paso a paso adaptado a tu tipo de negocio — desde permisos y ubicación hasta personal y tu primer impulso de marketing.' },
-      { icon: '🤖', title: 'yourMentor IA', desc: 'Un asesor de IA disponible 24/7 que conoce tu negocio, tu mercado y tu plan. Pregunta cualquier cosa — responde como un mentor empresarial experimentado.' },
+      { icon: '📊', title: 'Puntaje eMentor', desc: 'Sabé si va a funcionar, y dónde. Un puntaje de 0 a 100 construido con la competencia local, la demografía, tu capital y tu experiencia — no una calculadora genérica.' },
+      { icon: '🧠', title: 'yourMentor', desc: 'IA y mentores de carne y hueso trabajando con tus números reales, no con consejos genéricos. Preguntá lo que sea, cuando sea.' },
+      { icon: '💵', title: 'eM Loans', desc: 'Cuánto necesitás, qué le muestra tu registro semanal a un prestamista, y una respuesta franca cuando pedir prestado todavía no es lo correcto.' },
+      { icon: '🛒', title: 'eM Marketplace', desc: 'Proveedores de confianza a mejores precios — todo lo que necesitás comprar, desde que aprendés hasta que crecés.' },
+      { icon: '👥', title: 'eM Community', desc: 'Preguntale a gente que ya lo hizo. Lo que compartís nunca llega a alguien que compita con vos cerca.' },
     ],
-    venturesLabel: '8 tipos de negocio — más próximamente',
+    venturesLabel: 'Modelado negocio por negocio — 40 tipos en cuatro países',
     ventures: [
       { emoji: '🫓', label: 'Pupusería' }, { emoji: '🍲', label: 'Comedor' }, { emoji: '🏪', label: 'Tienda de Abarrotes' },
       { emoji: '💊', label: 'Farmacia' }, { emoji: '🔧', label: 'Ferretería' }, { emoji: '📚', label: 'Librería' },
       { emoji: '✂️', label: 'Salón de Belleza' }, { emoji: '💰', label: 'Servicios Financieros' },
     ],
-    quotesLabel: 'Comentarios tempranos',
-    quotesTitle: 'Lo que dicen nuestros primeros usuarios',
-    quotes: [
-      { text: "No sabía que mi punto de equilibrio era la semana 9, no la 4. eMentor me salvó de una crisis de efectivo.", author: "Probador temprano, East Palo Alto" },
-      { text: "El plan de 90 días solo ya vale la pena. Es como tener un consultor de negocios en el bolsillo.", author: "Probador temprano, Redwood City" },
-      { text: "Cambié mi elección de zona después de ver la diferencia de puntaje. Esa decisión probablemente salvó mi negocio.", author: "Probador temprano, San José" },
+    quotesLabel: 'Qué nos hace diferentes',
+    quotesTitle: 'Dos promesas',
+    promises: [
+      { title: 'Te decimos que no cuando los números dicen que no.', text: 'Un puntaje que solo te da ánimo no vale nada. Si una zona o una idea no funciona, la app te lo dice — y te muestra qué la cambiaría.' },
+      { title: 'Nunca te preguntamos cuánto vendés.', text: 'Tus ingresos son tuyos. Te pedimos cuatro números por semana y nunca tus ventas — lo que comprás nos dice hacia dónde va el negocio sin que tengas que exponerlo.' },
     ],
     invLabel: 'Para inversores y socios',
     invTitle: 'El asesor de IA que nivela el campo de juego para los pequeños negocios.',
-    invP1: '550 millones de pequeños negocios en el mundo. La mayoría nunca ha tenido acceso a un asesor empresarial real — alguien que pueda decirles sus probabilidades, su punto de equilibrio y su próximo paso.',
+    invP1: 'Más de 400 millones de micro y pequeños negocios en el mundo. La mayoría nunca ha tenido acceso a un asesor empresarial real — alguien que pueda decirles sus probabilidades, su punto de equilibrio y su próximo paso.',
     invP2: 'eMentor es ese mentor — para el emprendedor que aún no ha lanzado, y para el dueño que ya está abierto y luchando por llegar al equilibrio. Orientación de calidad institucional, a $0 para comenzar.',
     invCta: 'Solicitar deck para inversores →',
     invLink: 'Conocer la misión',
-    ctaTitle: 'Tu mentor te espera.',
-    ctaSub: 'Lanzando o ya abierto — obtén tu puntaje de negocio, tu plan de equilibrio y tu hoja de ruta gratis. Sin tarjeta de crédito, sin compromiso.',
+    ctaTitle: 'Averiguá dónde estás parado.',
+    ctaSub: 'Abriendo o ya abierto — tu Puntaje eMentor, tu plan de equilibrio y tu hoja de ruta, gratis. Sin tarjeta de crédito, sin compromiso.',
+    ctaNamePlaceholder: 'Tu nombre',
     ctaPlaceholder: 'tu@email.com',
+    ctaSending: 'Enviando…',
+    ctaError: 'No se guardó. Contanos qué dice esto, o empezá directo en la app:',
     ctaBtn: 'Acceso anticipado',
     ctaSuccess: '¡Estás en la lista!',
-    ctaSuccessSub: 'Estaremos en contacto pronto. Prueba la app ahora →',
-    ctaFine: 'O prueba la app ahora mismo — sin registro.',
+    ctaSuccessSub: 'Te vamos a escribir. Probá la app ahora →',
+    ctaFine: 'O probá la app ahora mismo — sin registro.',
   },
 };
 
@@ -157,17 +166,35 @@ const FEAT_COLORS = [
   { color: '#185FA5', bg: '#e6f1fb' },
   { color: '#7c3aed', bg: '#f3f0ff' },
   { color: '#b45309', bg: '#fef3c7' },
+  { color: '#be185d', bg: '#fdf2f8' },
 ];
 
 export default function Home() {
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState(null);
   const [submitted, setSubmitted] = useState(false);
   const { market, appUrl } = useMarket();
   const t = CONTENT[market.lang] || CONTENT.en;
 
-  function handleSubmit(e) {
+  // This used to be `if (email) setSubmitted(true)` — the address never left
+  // the browser. A name field was added because the endpoint requires one:
+  // a lead you cannot address is a lead you cannot follow up.
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (email) setSubmitted(true);
+    if (!name.trim() || !email.trim() || sending) return;
+    setSending(true);
+    setError(null);
+    const { ok, detail } = await sendLead({
+      name: name.trim(),
+      email: email.trim(),
+      source: 'website — home',
+      notes: `Market: ${market.label}`,
+    });
+    setSending(false);
+    if (ok) setSubmitted(true);
+    else setError(detail);
   }
 
   return (
@@ -258,6 +285,9 @@ export default function Home() {
             </div>
           ))}
         </div>
+        <p style={{ maxWidth: 1100, margin: '24px auto 0', fontSize: 11, color: '#6b6b6b', textAlign: 'center', lineHeight: 1.5 }}>
+          {t.statsNote}
+        </p>
       </section>
 
       {/* ── HOW IT WORKS ─────────────────────────────────────── */}
@@ -319,19 +349,24 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── SOCIAL PROOF ─────────────────────────────────────── */}
+      {/* ── THE TWO PROMISES ─────────────────────────────────── */}
+      {/* This block replaced three testimonials attributed to "early testers"
+          in East Palo Alto, Redwood City and San Jose. No such testers exist,
+          and a product whose entire pitch is "we'll tell you the truth about
+          your numbers" cannot open with invented praise. What goes here
+          instead is the thing that is actually differentiating and actually
+          true — the same two promises the app states on /about. */}
       <section style={{ padding: '80px 24px', background: '#f7f5f0' }}>
         <div style={{ maxWidth: 1100, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 48 }}>
             <p style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#1a8a5a', marginBottom: 12 }}>{t.quotesLabel}</p>
             <h2 className="serif" style={{ fontSize: 'clamp(24px, 3.5vw, 36px)', fontWeight: 700, color: '#1a1a1a' }}>{t.quotesTitle}</h2>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20 }}>
-            {t.quotes.map((q, i) => (
-              <div key={i} style={{ background: '#fff', borderRadius: 14, padding: 28, border: '1px solid #e2ddd6' }}>
-                <p style={{ fontSize: 13, color: '#6b6b6b', marginBottom: 8 }}>★★★★★</p>
-                <p className="serif" style={{ fontSize: 15, color: '#1a1a1a', lineHeight: 1.65, marginBottom: 16, fontStyle: 'italic' }}>"{q.text}"</p>
-                <p style={{ fontSize: 12, fontWeight: 600, color: '#6b6b6b' }}>— {q.author}</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20, maxWidth: 860, margin: '0 auto' }}>
+            {t.promises.map((pr, i) => (
+              <div key={i} style={{ background: '#fff', borderRadius: '0 14px 14px 0', padding: '28px 30px', border: '1px solid #e2ddd6', borderLeft: '4px solid #1a8a5a' }}>
+                <p className="serif" style={{ fontSize: 19, fontWeight: 700, color: '#1a1a1a', lineHeight: 1.35, marginBottom: 10 }}>{pr.title}</p>
+                <p style={{ fontSize: 14, color: '#6b6b6b', lineHeight: 1.65 }}>{pr.text}</p>
               </div>
             ))}
           </div>
@@ -363,19 +398,39 @@ export default function Home() {
               <p style={{ fontSize: 14, opacity: 0.85 }}>{t.ctaSuccessSub}</p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 10, maxWidth: 440, margin: '0 auto', flexWrap: 'wrap' }}>
-              <input
-                type="email"
-                placeholder={t.ctaPlaceholder}
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                required
-                style={{ flex: 1, minWidth: 200, padding: '14px 16px', borderRadius: 10, border: 'none', fontSize: 15, outline: 'none' }}
-              />
-              <button type="submit" style={{ padding: '14px 24px', borderRadius: 10, border: 'none', background: '#fff', color: '#1a8a5a', fontSize: 15, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                {t.ctaBtn}
-              </button>
-            </form>
+            <>
+              <form onSubmit={handleSubmit} style={{ display: 'flex', gap: 10, maxWidth: 480, margin: '0 auto', flexWrap: 'wrap' }}>
+                <input
+                  type="text"
+                  placeholder={t.ctaNamePlaceholder}
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  required
+                  style={{ flex: '1 1 140px', minWidth: 140, padding: '14px 16px', borderRadius: 10, border: 'none', fontSize: 15, outline: 'none' }}
+                />
+                <input
+                  type="email"
+                  placeholder={t.ctaPlaceholder}
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  required
+                  style={{ flex: '1 1 180px', minWidth: 180, padding: '14px 16px', borderRadius: 10, border: 'none', fontSize: 15, outline: 'none' }}
+                />
+                <button
+                  type="submit"
+                  disabled={sending}
+                  style={{ padding: '14px 24px', borderRadius: 10, border: 'none', background: '#fff', color: '#1a8a5a', fontSize: 15, fontWeight: 700, cursor: sending ? 'default' : 'pointer', opacity: sending ? 0.7 : 1, whiteSpace: 'nowrap' }}
+                >
+                  {sending ? t.ctaSending : t.ctaBtn}
+                </button>
+              </form>
+              {error && (
+                <p style={{ maxWidth: 480, margin: '12px auto 0', padding: '10px 14px', borderRadius: 10, background: 'rgba(0,0,0,0.18)', color: '#fff', fontSize: 13, lineHeight: 1.5, textAlign: 'left' }}>
+                  {t.ctaError}{' '}
+                  <span style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 12, opacity: 0.9 }}>{error}</span>
+                </p>
+              )}
+            </>
           )}
           <p style={{ marginTop: 16, fontSize: 12, color: 'rgba(255,255,255,0.6)' }}>
             {t.ctaFine.split('—')[0]}—{' '}

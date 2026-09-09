@@ -1,13 +1,38 @@
 import { useState } from 'react';
+import { sendLead } from '../lib/leads';
+
+// Both tabs used to `setSubmitted(true)` and stop there — the page promised
+// a reply "within 24 hours" for a message that never left the browser. They
+// now post to the same Leads table the app writes to, and a failure is shown
+// rather than dressed up as a green tick.
 
 export default function Contact() {
   const [tab, setTab] = useState('user');
   const [form, setForm] = useState({ name: '', email: '', venture: '', message: '' });
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState(null);
   const [submitted, setSubmitted] = useState(false);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    setSubmitted(true);
+    if (sending) return;
+    setSending(true);
+    setError(null);
+
+    const isInvestor = tab === 'investor';
+    const { ok, detail } = await sendLead({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      type: isInvestor ? 'Investor / partner' : 'Entrepreneur',
+      venture: isInvestor ? undefined : (form.venture || undefined),
+      helpNeeded: isInvestor ? 'Investor deck' : undefined,
+      notes: form.message.trim() || undefined,
+      source: isInvestor ? 'website — contact (investor)' : 'website — contact (user)',
+    });
+
+    setSending(false);
+    if (ok) setSubmitted(true);
+    else setError(detail);
   }
 
   const VENTURES = ['Taqueria', 'Café', 'Pizzeria / Fast food', 'Grocery / Food store', 'Hardware store', 'Craft store', 'Hair salon / Beauty', 'Financial services', 'Legal services', 'Other'];
@@ -36,7 +61,7 @@ export default function Contact() {
             {[['user', '🚀 I want to try eMentor'], ['investor', '💼 I\'m an investor / partner']].map(([key, label]) => (
               <button
                 key={key}
-                onClick={() => { setTab(key); setSubmitted(false); setForm({ name: '', email: '', venture: '', message: '' }); }}
+                onClick={() => { setTab(key); setSubmitted(false); setError(null); setForm({ name: '', email: '', venture: '', message: '' }); }}
                 style={{
                   flex: 1, padding: '11px 12px', borderRadius: 9, border: 'none', cursor: 'pointer',
                   fontSize: 13, fontWeight: 600,
@@ -86,8 +111,8 @@ export default function Contact() {
                       {VENTURES.map(v => <option key={v} value={v}>{v}</option>)}
                     </select>
                   </div>
-                  <button type="submit" className="btn-primary" style={{ width: '100%', justifyContent: 'center', padding: '14px', fontSize: 15 }}>
-                    Get early access →
+                  <button type="submit" disabled={sending} className="btn-primary" style={{ width: '100%', justifyContent: 'center', padding: '14px', fontSize: 15, opacity: sending ? 0.7 : 1 }}>
+                    {sending ? 'Sending…' : 'Get early access →'}
                   </button>
                   <p style={{ textAlign: 'center', marginTop: 12, fontSize: 13, color: '#6b6b6b' }}>
                     Or <a href="https://app.ementor.ai" style={{ color: '#1a8a5a', textDecoration: 'underline' }}>try the app now</a> — no sign-up needed.
@@ -110,10 +135,22 @@ export default function Contact() {
                     <textarea required rows={5} placeholder="I'm a partner at [fund/org] and I'm interested in..." value={form.message} onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
                       style={{ width: '100%', padding: '12px 14px', borderRadius: 10, border: '1px solid #e2ddd6', fontSize: 15, outline: 'none', fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' }} />
                   </div>
-                  <button type="submit" className="btn-primary" style={{ width: '100%', justifyContent: 'center', padding: '14px', fontSize: 15 }}>
-                    Request investor deck →
+                  <button type="submit" disabled={sending} className="btn-primary" style={{ width: '100%', justifyContent: 'center', padding: '14px', fontSize: 15, opacity: sending ? 0.7 : 1 }}>
+                    {sending ? 'Sending…' : 'Request investor deck →'}
                   </button>
                 </>
+              )}
+
+              {error && (
+                <div style={{ marginTop: 18, padding: '14px 16px', borderRadius: 10, background: '#fdf3e0', border: '1px solid #f0d9a8' }}>
+                  <p style={{ fontSize: 14, fontWeight: 600, color: '#8a5a08', marginBottom: 6 }}>
+                    That didn't send.
+                  </p>
+                  <p style={{ fontSize: 13, color: '#6b6b6b', lineHeight: 1.6 }}>
+                    Please email <a href="mailto:hello@ementor.ai" style={{ color: '#1a8a5a', textDecoration: 'underline' }}>hello@ementor.ai</a> instead, and tell us it said:{' '}
+                    <span style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 12 }}>{error}</span>
+                  </p>
+                </div>
               )}
             </form>
           )}
