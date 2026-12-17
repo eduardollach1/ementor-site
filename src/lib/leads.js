@@ -13,12 +13,16 @@ import { getSessionId } from './session';
 // Returns { ok, detail } rather than throwing, and the caller SHOWS detail.
 // A failed save that looks identical to a successful one is the bug we just
 // spent a session finding on the app side; not repeating it here.
+//
+// Each submit writes a row to a live Airtable base. Test the form states with
+// a fetch stub in the browser, never with a real submit.
 
-const ENDPOINT = 'https://app.ementor.ai/api/leads';
+const LEADS = 'https://app.ementor.ai/api/leads';
+const EXPANSION = 'https://app.ementor.ai/api/expansion-request';
 
-export async function sendLead(fields) {
+async function post(endpoint, fields) {
   try {
-    const res = await fetch(ENDPOINT, {
+    const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       // NOTE: this id is per-origin. localStorage on ementor.ai is a
@@ -37,7 +41,12 @@ export async function sendLead(fields) {
     try {
       const body = await res.json();
       if (body?.message) detail = body.message;
-      const m = JSON.stringify(body?.detail || '').match(/"type"\s*:\s*"([A-Z_]+)"/);
+      if (body?.type) detail += ` · ${body.type}`;
+      // The API passes Airtable's reply on as text. Stringifying that text
+      // again escaped its quotes, so the type never matched and the one
+      // useful word ("INVALID_MULTIPLE_CHOICE_OPTIONS") was dropped.
+      const raw = typeof body?.detail === 'string' ? body.detail : JSON.stringify(body?.detail || '');
+      const m = raw.match(/"type"\s*:\s*"([A-Z_]+)"/);
       if (m) detail += ` · ${m[1]}`;
     } catch { /* Keep the status code; it is better than nothing. */ }
     return { ok: false, detail };
@@ -45,4 +54,14 @@ export async function sendLead(fields) {
     // Offline, DNS, or a CORS refusal — all indistinguishable from here.
     return { ok: false, detail: e?.message ? `Network: ${e.message}` : 'Network error' };
   }
+}
+
+export function sendLead(fields) {
+  return post(LEADS, fields);
+}
+
+// "Ask for your country" in the country picker. It used to swallow every
+// failure and say thank you; it now reports one the same way the lead forms do.
+export function sendExpansionRequest(fields) {
+  return post(EXPANSION, fields);
 }

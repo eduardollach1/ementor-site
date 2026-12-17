@@ -1,173 +1,293 @@
-const STEPS_DETAIL = [
-  {
-    num: 1,
-    color: '#1a8a5a',
-    bg: '#e8f5ef',
-    title: 'Answer 5 questions',
-    subtitle: 'Takes under 2 minutes',
-    desc: 'Tell us your venture type (taqueria, café, hardware store, etc.), your target city, how much capital you have, and how many people you plan to launch with. No account needed.',
-    details: ['9 venture types supported', 'Bay Area cities pre-loaded with market data', 'Capital range from $20K to $500K+', 'Team size from solo to 5+ people'],
+import { useMarket } from '../context/MarketContext';
+import { APP_PATHS, COVERAGE, COVERAGE_AS_OF, MARKET_ORDER } from '../lib/appFacts';
+
+// ── How it works, rewritten from what the app does today (December 2026) ──
+//
+// The old page walked through five steps that were partly the app of
+// summer 2026: "9 venture types", "Bay Area cities", "CA-specific costs",
+// eM Marketplace ordering, and a Pro tier "coming Q3 2026". Now it follows
+// the app's two doors (Welcome.jsx): starting something, or already running
+// one. Step titles and most sentences are the app's own
+// (data/serviceAreas.js, data/useCases.js, MyBusiness.jsx, OwnerTrack.jsx,
+// OwnerNotebook.jsx, Privacy.jsx).
+
+const CONTENT = {
+  en: {
+    title: 'How eMentor works',
+    sub: 'Two ways in: an idea you’re thinking about, or a business you already run.',
+    starting: 'I’m thinking about starting something',
+    running: 'I already run a business',
+
+    startLabel: 'If you’re starting',
+    startSteps: [
+      { title: 'Pick the business, the place and your money',
+        body: 'Choose the kind of business, the city, the money you have and the people on your team. It takes a few minutes.' },
+      { title: 'Your launch score',
+        body: 'Seven factors, scored out of 100, for your venture in your city.',
+        bullets: ['70 and up is recommended.', '50 to 69: possible, with risks to review.', 'Under 50: high risk.', 'Compare locations: the same venture scored across every city we cover.'] },
+      { title: 'Break-even — can this work?',
+        body: 'What you need weekly to cover costs, before you commit to anything.',
+        bullets: ['How much you need: what this venture actually takes to launch, and where the number comes from.'] },
+      { title: 'Ways to improve, ranked by impact',
+        body: 'What would make it work better, ordered by what each change is worth per week.',
+        bullets: ['Raise your score: which factors are holding you back, and what actually moves each one.', 'Test it before you commit: a cheap way to find out whether people actually buy.'] },
+    ],
+    doorsTitle: 'Go straight to what you need',
+    doors: [{ num: '5' }, ' ways in: raise money, borrow, run it day to day, grow or sell, or choose where to open.'],
+    doorsLead: 'The first four end in a document you can hand to somebody.',
+
+    runLabel: 'If you already run one',
+    runSteps: [
+      { title: 'Tell us about your business',
+        body: 'Two questions, then we’ll show you what your dashboard would look like. If we don’t cover where you are yet, we’ll say so rather than pretend.' },
+      { title: 'Note your days',
+        body: 'In «My business», note what you sold and bought each day: whatever your till count, notebook or order slips say. A rough sum works too.',
+        bullets: ['How am I doing? Your week against your plan.', 'For your accountant: the month day by day, with sales, purchases and other costs, and the totals.'],
+        where: 'In the US and El Salvador' },
+      { title: 'Your notebook, in the app',
+        body: 'Take photos of 2 to 4 pages in a row of your notebook. The app reads what you sold each day and asks whether it understood. Only what you confirm is noted.',
+        bullets: ['How it’s read: the photo goes to our server and to our artificial intelligence provider, which reads it. Then it’s deleted: we don’t keep the photo.'],
+        where: 'In El Salvador' },
+      { title: 'Your numbers are yours',
+        body: 'Sharing: never without your permission, and every time. You choose what, and who with.',
+        bullets: ['Take them with you, or delete them.', 'We’re not the government, and eMentor doesn’t hand over your numbers on its own. The law can require any company to hand over records.'] },
+      { title: 'What your record shows a lender',
+        body: 'Your operating history, in the form a lender reads it, and a straight answer when borrowing isn’t the right move yet.' },
+    ],
+
+    mentorLabel: 'Built in',
+    mentorTitle: 'yourMentor',
+    mentorSub: 'Ask about the business on your screen.',
+    mentor: [
+      ['From your numbers', 'Your questions go to yourMentor with the business on your screen, so it can answer.'],
+      ['Talk to Eduardo', '“Talk to Eduardo” emails Eduardo your name, how to reach you, your question and a link to your business.'],
+      ['Still learning', 'In El Salvador and in Spanish, yourMentor is still adapting. It knows the figures on your screen, but sales there are still estimates we are improving.'],
+    ],
+
+    whereLabel: 'Where it works',
+    whereTitle: 'Four countries, in English and Spanish',
+    cols: ['Country', 'Places', 'Kinds of business'],
+    whereNote: `Counted from the app’s data in ${COVERAGE_AS_OF.en}. From public data, with every estimate labelled.`,
+
+    costTitle: 'What it costs',
+    cost: 'Free. You can use eMentor without an account; what you enter then stays on your device.',
   },
-  {
-    num: 2,
-    color: '#185FA5',
-    bg: '#e6f1fb',
-    title: 'Get your Venture Score',
-    subtitle: 'A 0–100 score backed by real data',
-    desc: 'eMentor analyzes your inputs against local market data, competition density, demographics, startup costs, and your capital position to produce a score and a set of specific recommendations.',
-    details: ['Score 70+ = recommended to proceed', 'Score 50–69 = review risks first', 'Below 50 = high risk, reconsider or adjust', 'See which city gives you the best score'],
+  es: {
+    title: 'Cómo funciona eMentor',
+    sub: 'Dos caminos: una idea que estás pensando, o un negocio que ya tienes.',
+    starting: 'Estoy pensando en empezar algo',
+    running: 'Ya tengo un negocio',
+
+    startLabel: 'Si vas a empezar',
+    startSteps: [
+      { title: 'Elige el negocio, el lugar y tu dinero',
+        body: 'Elige el tipo de negocio, la zona, el dinero que tienes y las personas de tu equipo. Toma unos minutos.' },
+      { title: 'Tu puntaje de lanzamiento',
+        body: 'Siete factores, sobre 100, para tu negocio en tu zona.',
+        bullets: ['70 o más es recomendable.', 'De 50 a 69: posible, con riesgos que revisar.', 'Menos de 50: riesgo alto.', 'Comparar zonas: el mismo negocio, puntuado en cada zona que cubrimos.'] },
+      { title: 'Punto de equilibrio — ¿esto puede funcionar?',
+        body: 'Cuánto necesitas por semana para cubrir costos, antes de comprometerte a nada.',
+        bullets: ['Cuánto necesitas: lo que de verdad cuesta arrancar este negocio, y de dónde sale ese número.'] },
+      { title: 'Formas de mejorar, ordenadas por impacto',
+        body: 'Lo que lo haría funcionar mejor, ordenado por lo que vale cada cambio por semana.',
+        bullets: ['Sube tu puntaje: qué factores te están frenando, y qué mueve cada uno de verdad.', 'Pruébalo antes de comprometerte: una forma barata de saber si la gente de verdad compra.'] },
+    ],
+    doorsTitle: 'Ve directo a lo que necesitas',
+    doors: [{ num: '5' }, ' caminos: buscar inversión, pedir un préstamo, manejarlo día a día, crecer o vender, o elegir dónde abrir.'],
+    doorsLead: 'Los cuatro primeros terminan en un documento que le puedes entregar a alguien.',
+
+    runLabel: 'Si ya tienes un negocio',
+    runSteps: [
+      { title: 'Cuéntanos de tu negocio',
+        body: 'Dos preguntas, y después te mostramos cómo se vería tu panel. Si todavía no cubrimos tu zona, te lo decimos en vez de aparentar.' },
+      { title: 'Anota tus días',
+        body: 'En «Mi negocio», anota lo que vendiste y compraste cada día: lo que diga tu corte de caja, tu cuaderno o tus comandas. Un cálculo también sirve.',
+        bullets: ['¿Cómo voy? Tu semana frente a tu plan.', 'Para tu contador: el mes día por día, con ventas, compras y otros gastos, y los totales.'],
+        where: 'En Estados Unidos y El Salvador' },
+      { title: 'Tu cuaderno, en la app',
+        body: 'Tómale foto a 2 a 4 páginas seguidas de tu cuaderno. La app lee lo que vendiste cada día y te pregunta si lo entendió bien. Solo se anota lo que tú confirmes.',
+        bullets: ['Cómo se lee: la foto va a nuestro servidor y a nuestro proveedor de inteligencia artificial, que la lee. Después se borra: no guardamos la foto.'],
+        where: 'En El Salvador' },
+      { title: 'Tus números son tuyos',
+        body: 'Compartir: nunca sin tu permiso, y cada vez. Tú eliges qué y con quién.',
+        bullets: ['Llévatelos o bórralos.', 'No somos del gobierno, y eMentor no entrega tus números por su cuenta. La ley sí puede obligar a cualquier empresa a entregar registros.'] },
+      { title: 'Qué le muestra tu historial a un prestamista',
+        body: 'Tu historial de operación, en la forma en que lo lee un prestamista, y una respuesta franca cuando pedir prestado todavía no es lo correcto.' },
+    ],
+
+    mentorLabel: 'Incluido',
+    mentorTitle: 'tuMentor',
+    mentorSub: 'Pregúntale sobre el negocio que tienes en pantalla.',
+    mentor: [
+      ['Con tus números', 'Tus preguntas a tuMentor van con el negocio que tienes en pantalla, para que pueda responder.'],
+      ['Habla con Eduardo', '«Habla con Eduardo» le envía a Eduardo tu nombre, cómo contactarte, tu pregunta y un enlace a tu negocio.'],
+      ['Todavía aprendiendo', 'tuMentor todavía se está adaptando a El Salvador y al español. Conoce las cifras de tu pantalla, pero las ventas aún son estimaciones que estamos mejorando.'],
+    ],
+
+    whereLabel: 'Dónde funciona',
+    whereTitle: 'Cuatro países, en español y en inglés',
+    cols: ['País', 'Lugares', 'Tipos de negocio'],
+    whereNote: `Contado con los datos de la app en ${COVERAGE_AS_OF.es}. Con datos públicos, y cada estimado marcado.`,
+
+    costTitle: 'Cuánto cuesta',
+    cost: 'Gratis. Puedes usar eMentor sin una cuenta; lo que ingresas se queda entonces en tu dispositivo.',
   },
-  {
-    num: 3,
-    color: '#7c3aed',
-    bg: '#f3f0ff',
-    title: 'See your Break-Even Plan',
-    subtitle: 'Know exactly when you turn profitable',
-    desc: 'A week-by-week financial model built for your venture. See your starting cash, weekly fixed costs, ramp revenue, and the exact week you break even. Understand your cash runway.',
-    details: ['Real wage + payroll tax calculations', 'CA-specific costs (EDD, FUTA, workers comp)', 'Week-by-week revenue ramp', 'Cash remaining tracker'],
-  },
-  {
-    num: 4,
-    color: '#b45309',
-    bg: '#fef3c7',
-    title: 'Follow your 90-Day Action Plan',
-    subtitle: 'Built for your venture, your city',
-    desc: 'A phase-by-phase roadmap from pre-launch to optimize. Each week has specific tasks, a success metric, and a yourMentor tip. Check off weeks as you complete them.',
-    details: ['Pre-launch: permits, location, suppliers', 'Launch: first customers, Google Business', 'Stabilize: systems, reviews, loyalty', 'Optimize: revenue improvements, expansion'],
-  },
-  {
-    num: 5,
-    color: '#0891b2',
-    bg: '#e0f7fa',
-    title: 'Improve & Grow',
-    subtitle: 'Ranked improvements ordered by profit impact',
-    desc: 'Six ranked improvement recommendations for your venture — from beverage programs to delivery channels to loyalty memberships. Each includes a yourMentor consultation and eM Marketplace ordering.',
-    details: ['Ranked by monthly profit impact', 'Ask yourMentor for step-by-step help', 'Order supplies on eM Marketplace', 'Drive Traffic tips with eM scores'],
-  },
+};
+
+// The app's five doors (data/useCases.js), in the order its home page lists them.
+const DOORS = [
+  { en: ['Raise money from an investor', 'What the business is worth, what a stake returns, and by when — with the working shown.'],
+    es: ['Levantar dinero de un inversionista', 'Cuánto vale el negocio, qué devuelve una participación y para cuándo — con el cálculo a la vista.'] },
+  { en: ['Apply for a loan', 'What you can service, from which week, and what is left to run on after the payment.'],
+    es: ['Pedir un préstamo', 'Cuánto puedes pagar, desde qué semana, y con cuánto te quedas para operar después de la cuota.'] },
+  { en: ['Run it day to day', 'The days and hours that hurt, what each one costs you, and what to fix first.'],
+    es: ['Manejarlo día a día', 'Los días y las horas que duelen, cuánto te cuesta cada uno, y qué arreglar primero.'] },
+  { en: ['Grow, sell, or walk away', 'Whether the numbers say keep going, fix it first, or stop — with what it would fetch if you sold.'],
+    es: ['Crecer, vender o soltarlo', 'Si los números dicen seguir, arreglar primero o parar — con cuánto valdría si lo vendes.'] },
+  { en: ['Work out where to open', 'The same business priced in every city we cover, against who is already there.'],
+    es: ['Definir dónde abrir', 'El mismo negocio costeado en cada zona que cubrimos, contra quién ya está ahí.'] },
 ];
 
-const MENTOR_FEATURES = [
-  { icon: '💬', title: 'Ask anything', desc: 'Vendor contracts, permit questions, menu pricing, staff training scripts — yourMentor answers in seconds.' },
-  { icon: '📋', title: 'Pre-loaded context', desc: 'Every question you click opens yourMentor with your specific business details already filled in.' },
-  { icon: '🏪', title: 'Knows your venture', desc: 'Trained on the specific requirements for your venture type — taqueria advice is different from salon advice.' },
-  { icon: '🌐', title: 'Bilingual', desc: 'Responds in Spanish or English. Ask in either language.' },
-];
+function Sentence({ parts }) {
+  return parts.map((p, i) => (typeof p === 'string' ? <span key={i}>{p}</span> : <span key={i} className="num">{p.num}</span>));
+}
+
+function Steps({ steps }) {
+  return (
+    <ol className="steps">
+      {steps.map((s, i) => (
+        <li className="step" key={s.title}>
+          <span className="step-num mono" aria-hidden="true">{i + 1}</span>
+          <article className="card">
+            <h3 className="h3">{s.title}</h3>
+            {s.where && <p><span className="chip">{s.where}</span></p>}
+            <p className="text">{s.body}</p>
+            {s.bullets && (
+              <ul className="step-bullets">
+                {s.bullets.map(b => <li key={b}>{b}</li>)}
+              </ul>
+            )}
+          </article>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Forks({ t }) {
+  const { appUrl } = useMarket();
+  return (
+    <div className="home-forks">
+      <a className="btn-primary" href={appUrl(APP_PATHS.starting)}>{t.starting}{'\u00a0'}→</a>
+      <a className="btn-secondary" href={appUrl(APP_PATHS.running)}>{t.running}{'\u00a0'}→</a>
+    </div>
+  );
+}
 
 export default function HowItWorks() {
+  const { lang, MARKETS, marketName } = useMarket();
+  const t = CONTENT[lang];
+  const byKey = Object.fromEntries(MARKETS.map(m => [m.key, m]));
+
   return (
-    <div style={{ paddingTop: 64 }}>
-
-      {/* Hero */}
-      <section style={{ background: 'linear-gradient(160deg, #f7f5f0 0%, #e8f5ef 100%)', padding: '80px 24px 56px', textAlign: 'center' }}>
-        <div style={{ maxWidth: 700, margin: '0 auto' }}>
-          <p style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#1a8a5a', marginBottom: 14 }}>The product</p>
-          <h1 className="serif" style={{ fontSize: 'clamp(30px, 5vw, 50px)', fontWeight: 700, color: '#1a1a1a', lineHeight: 1.2, marginBottom: 20 }}>
-            How eMentor works
-          </h1>
-          <p style={{ fontSize: 17, color: '#3d3d3d', lineHeight: 1.7, maxWidth: 580, margin: '0 auto 32px' }}>
-            A complete business planning tool — score, plan, tracker, and AI advisor — built for first-time founders with no MBA required.
-          </p>
-          <a href="https://app.ementor.ai" className="btn-primary" style={{ fontSize: 15 }}>
-            Try it free →
-          </a>
+    <>
+      <section className="page-hero">
+        <div className="narrow stack">
+          <h1 className="h1">{t.title}</h1>
+          <p className="lead">{t.sub}</p>
+          <Forks t={t} />
         </div>
       </section>
 
-      {/* Steps */}
-      <section style={{ padding: '80px 24px', background: '#fff' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto' }}>
-          {STEPS_DETAIL.map((step, i) => (
-            <div key={i} style={{
-              display: 'grid', gridTemplateColumns: '80px 1fr',
-              gap: 32, marginBottom: 56, alignItems: 'flex-start',
-            }}>
-              {/* Number */}
-              <div style={{ textAlign: 'center' }}>
-                <div style={{
-                  width: 56, height: 56, borderRadius: '50%',
-                  background: step.color, color: '#fff',
-                  fontSize: 22, fontWeight: 700,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  margin: '0 auto 12px',
-                }}>{step.num}</div>
-                {i < STEPS_DETAIL.length - 1 && (
-                  <div style={{ width: 2, height: 40, background: '#e2ddd6', margin: '0 auto' }} />
-                )}
-              </div>
-
-              {/* Content */}
-              <div style={{ paddingTop: 8 }}>
-                <p style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: step.color, marginBottom: 6 }}>{step.subtitle}</p>
-                <h2 className="serif" style={{ fontSize: 'clamp(20px, 3vw, 28px)', fontWeight: 700, color: '#1a1a1a', marginBottom: 12 }}>{step.title}</h2>
-                <p style={{ fontSize: 15, color: '#3d3d3d', lineHeight: 1.7, marginBottom: 16, maxWidth: 600 }}>{step.desc}</p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                  {step.details.map((d, j) => (
-                    <span key={j} style={{
-                      fontSize: 12, fontWeight: 500, padding: '5px 12px',
-                      borderRadius: 20, background: step.bg, color: step.color,
-                    }}>✓ {d}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* yourMentor spotlight */}
-      <section style={{ padding: '80px 24px', background: '#f7f5f0' }}>
-        <div style={{ maxWidth: 1000, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 48 }}>
-            <p style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#1a8a5a', marginBottom: 12 }}>Built in</p>
-            <h2 className="serif" style={{ fontSize: 'clamp(24px, 3.5vw, 36px)', fontWeight: 700, color: '#1a1a1a', marginBottom: 16 }}>
-              yourMentor — your AI business advisor
-            </h2>
-            <p style={{ fontSize: 15, color: '#6b6b6b', maxWidth: 540, margin: '0 auto' }}>
-              Not a generic chatbot. An advisor that knows your venture, your city, your capital, and your plan.
-            </p>
+      {/* ── Starting something ── */}
+      <section className="section">
+        <div className="narrow">
+          <div className="section-head">
+            <p className="label-caps">{t.startLabel}</p>
+            <h2 className="h2">{t.starting}</h2>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 20 }}>
-            {MENTOR_FEATURES.map((f, i) => (
-              <div key={i} style={{ background: '#fff', borderRadius: 14, padding: '24px 20px', border: '1px solid #e2ddd6', textAlign: 'center' }}>
-                <div style={{ fontSize: 28, marginBottom: 12 }}>{f.icon}</div>
-                <h3 style={{ fontSize: 15, fontWeight: 700, color: '#1a1a1a', marginBottom: 8 }}>{f.title}</h3>
-                <p style={{ fontSize: 13, color: '#6b6b6b', lineHeight: 1.6 }}>{f.desc}</p>
-              </div>
+          <Steps steps={t.startSteps} />
+
+          <article className="card" style={{ marginTop: 18 }}>
+            <p className="label-caps">{t.doorsTitle}</p>
+            <p className="card-sentence"><Sentence parts={t.doors} /></p>
+            <ul className="doors">
+              {DOORS.map(d => (
+                <li key={d.en[0]}><b>{d[lang][0]}</b> <span>{d[lang][1]}</span></li>
+              ))}
+            </ul>
+            <p className="note">{t.doorsLead}</p>
+          </article>
+        </div>
+      </section>
+
+      {/* ── Already running one ── */}
+      <section className="section">
+        <div className="narrow">
+          <div className="section-head">
+            <p className="label-caps">{t.runLabel}</p>
+            <h2 className="h2">{t.running}</h2>
+          </div>
+          <Steps steps={t.runSteps} />
+        </div>
+      </section>
+
+      {/* ── yourMentor / tuMentor: the name the app shows in each language ── */}
+      <section className="section">
+        <div className="narrow">
+          <div className="section-head">
+            <p className="label-caps">{t.mentorLabel}</p>
+            <h2 className="h2">{t.mentorTitle}</h2>
+            <p className="text">{t.mentorSub}</p>
+          </div>
+          <div className="stack">
+            {t.mentor.map(([title, text]) => (
+              <article className="card" key={title}>
+                <h3 className="h3">{title}</h3>
+                <p className="text">{text}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Pricing */}
-      <section style={{ padding: '80px 24px', background: '#fff', textAlign: 'center' }}>
-        <div style={{ maxWidth: 700, margin: '0 auto' }}>
-          <p style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#1a8a5a', marginBottom: 14 }}>Pricing</p>
-          <h2 className="serif" style={{ fontSize: 'clamp(24px, 3.5vw, 36px)', fontWeight: 700, color: '#1a1a1a', marginBottom: 16 }}>
-            Free to start. Always.
-          </h2>
-          <p style={{ fontSize: 15, color: '#6b6b6b', lineHeight: 1.7, marginBottom: 40, maxWidth: 480, margin: '0 auto 40px' }}>
-            Your venture score, break-even plan, and 90-day roadmap are free. Premium features — yourMentor AI, eM Marketplace, and advanced analytics — coming in Q3 2026.
-          </p>
-          <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <div style={{ padding: '28px 32px', borderRadius: 16, border: '2px solid #1a8a5a', background: '#e8f5ef', minWidth: 200 }}>
-              <p style={{ fontSize: 28, fontWeight: 800, color: '#1a8a5a', marginBottom: 4 }}>$0</p>
-              <p style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 12 }}>Free forever</p>
-              <p style={{ fontSize: 12, color: '#6b6b6b' }}>Score · Break-even · 90-day plan</p>
-            </div>
-            <div style={{ padding: '28px 32px', borderRadius: 16, border: '1px solid #e2ddd6', background: '#f7f5f0', minWidth: 200 }}>
-              <p style={{ fontSize: 28, fontWeight: 800, color: '#3d3d3d', marginBottom: 4 }}>Pro</p>
-              <p style={{ fontSize: 14, fontWeight: 600, color: '#1a1a1a', marginBottom: 12 }}>Coming Q3 2026</p>
-              <p style={{ fontSize: 12, color: '#6b6b6b' }}>yourMentor AI · Marketplace · Analytics</p>
-            </div>
-          </div>
-          <div style={{ marginTop: 40 }}>
-            <a href="https://app.ementor.ai" className="btn-primary" style={{ fontSize: 15 }}>
-              Get started free →
-            </a>
-          </div>
+      {/* ── Coverage, counted from the app's data (lib/appFacts.js) ── */}
+      <section className="section">
+        <div className="narrow">
+          <article className="card">
+            <p className="label-caps">{t.whereLabel}</p>
+            <h2 className="h2">{t.whereTitle}</h2>
+            <table className="cover">
+              <thead>
+                <tr>{t.cols.map(c => <th key={c} scope="col">{c}</th>)}</tr>
+              </thead>
+              <tbody>
+                {MARKET_ORDER.map(key => {
+                  const c = COVERAGE[key];
+                  return (
+                    <tr key={key}>
+                      <th scope="row"><span aria-hidden="true">{byKey[key].flag}</span> {marketName(byKey[key])}</th>
+                      <td><span className="fig">{c.places}</span> {c[lang]}</td>
+                      <td className="fig">{c.kinds}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <p className="note">{t.whereNote}</p>
+          </article>
         </div>
       </section>
 
-    </div>
+      <section className="section">
+        <div className="narrow">
+          <article className="card home-box">
+            <h2 className="h2">{t.costTitle}</h2>
+            <p className="text">{t.cost}</p>
+            <Forks t={t} />
+          </article>
+        </div>
+      </section>
+    </>
   );
 }

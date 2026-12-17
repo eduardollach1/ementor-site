@@ -1,179 +1,196 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useMarket } from '../context/MarketContext';
 import { sendLead } from '../lib/leads';
+import { CONTACT_EMAIL } from '../lib/appFacts';
 
 // Both tabs used to `setSubmitted(true)` and stop there — the page promised
 // a reply "within 24 hours" for a message that never left the browser. They
 // now post to the same Leads table the app writes to, and a failure is shown
-// rather than dressed up as a green tick.
+// rather than dressed up as a green tick. Every submit is a live Airtable
+// row: test the states with a fetch stub, never a real send.
+//
+// December 2026: in Spanish too; no reply-time promises and no "investor
+// deck" promise; the address is the one the app gives (eduardo@ementor.ai)
+// instead of hello@ementor.ai. The Airtable values (type, venture, source)
+// are unchanged so the table's options and views keep working.
+
+// Airtable keeps the English value; the visitor reads their own language.
+const VENTURES = [
+  ['Taqueria', 'Taquería'],
+  ['Café', 'Café'],
+  ['Pizzeria / Fast food', 'Pizzería / comida rápida'],
+  ['Grocery / Food store', 'Tienda de comestibles'],
+  ['Hardware store', 'Ferretería'],
+  ['Craft store', 'Tienda de manualidades'],
+  ['Hair salon / Beauty', 'Salón de belleza'],
+  ['Financial services', 'Servicios financieros'],
+  ['Legal services', 'Servicios legales'],
+  ['Other', 'Otro'],
+];
+
+const T = {
+  en: {
+    title: 'Let’s talk.',
+    sub: 'Starting a business, running one, investing or partnering: write to us.',
+    tabs: { user: 'I want to try eMentor', investor: 'I’m an investor or partner' },
+    name: 'Your name', namePh: 'Maria Hernandez', investorNamePh: 'Your name',
+    email: 'Email', emailPh: 'maria@example.com', investorEmailPh: 'you@organisation.com',
+    venture: 'What kind of business? (optional)', venturePh: 'Choose one…',
+    interest: 'Tell us about your interest', interestPh: 'I’m with [fund or organisation] and I’m interested in…',
+    send: 'Send →', sending: 'Sending…',
+    orApp: ['Or ', 'try the app now', ' — no account needed.'],
+    doneTitle: 'Got it, thank you.',
+    doneUser: 'In the meantime, the app is free and needs no account.',
+    doneInvestor: 'We’ll write back to you by email.',
+    openApp: 'Open the app →',
+    failTitle: 'That didn’t send.',
+    fail: ['Please email ', ' instead, and tell us it said: '],
+    emailLabel: 'Email', basedLabel: 'Based in', based: 'Palo Alto, California',
+  },
+  es: {
+    title: 'Hablemos.',
+    sub: 'Si vas a empezar un negocio, ya tienes uno, o quieres invertir o colaborar: escríbenos.',
+    tabs: { user: 'Quiero probar eMentor', investor: 'Soy inversionista o socio' },
+    name: 'Tu nombre', namePh: 'María Hernández', investorNamePh: 'Tu nombre',
+    email: 'Correo', emailPh: 'maria@ejemplo.com', investorEmailPh: 'tu@organizacion.com',
+    venture: '¿Qué tipo de negocio? (opcional)', venturePh: 'Elige uno…',
+    interest: 'Cuéntanos qué te interesa', interestPh: 'Soy de [fondo u organización] y me interesa…',
+    send: 'Enviar →', sending: 'Enviando…',
+    orApp: ['O ', 'prueba la app ahora', ' — sin crear una cuenta.'],
+    doneTitle: 'Recibido, gracias.',
+    doneUser: 'Mientras tanto, la app es gratis y no necesitas cuenta.',
+    doneInvestor: 'Te respondemos por correo.',
+    openApp: 'Abrir la app →',
+    failTitle: 'No se envió.',
+    fail: ['Escríbenos a ', ' y cuéntanos que decía: '],
+    emailLabel: 'Correo', basedLabel: 'Desde', based: 'Palo Alto, California',
+  },
+};
+
+const EMPTY = { name: '', email: '', venture: '', message: '' };
 
 export default function Contact() {
-  const [tab, setTab] = useState('user');
-  const [form, setForm] = useState({ name: '', email: '', venture: '', message: '' });
+  const { market, appUrl, lang } = useMarket();
+  const t = T[lang];
+  const [params] = useSearchParams();
+  // The home page's "Get in touch" for investors opens this tab directly.
+  const [tab, setTab] = useState(params.get('for') === 'investor' ? 'investor' : 'user');
+  const [form, setForm] = useState(EMPTY);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
   const [submitted, setSubmitted] = useState(false);
+  const isInvestor = tab === 'investor';
+  const set = key => e => setForm(f => ({ ...f, [key]: e.target.value }));
+
+  function choose(key) {
+    setTab(key);
+    setSubmitted(false);
+    setError(null);
+    setForm(EMPTY);
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
     if (sending) return;
     setSending(true);
     setError(null);
-
-    const isInvestor = tab === 'investor';
     const { ok, detail } = await sendLead({
       name: form.name.trim(),
       email: form.email.trim(),
       type: isInvestor ? 'Investor / partner' : 'Entrepreneur',
       venture: isInvestor ? undefined : (form.venture || undefined),
-      helpNeeded: isInvestor ? 'Investor deck' : undefined,
-      notes: form.message.trim() || undefined,
+      notes: [form.message.trim(), `Market: ${market.label}`].filter(Boolean).join('\n'),
       source: isInvestor ? 'website — contact (investor)' : 'website — contact (user)',
     });
-
     setSending(false);
     if (ok) setSubmitted(true);
     else setError(detail);
   }
 
-  const VENTURES = ['Taqueria', 'Café', 'Pizzeria / Fast food', 'Grocery / Food store', 'Hardware store', 'Craft store', 'Hair salon / Beauty', 'Financial services', 'Legal services', 'Other'];
+  const mail = <a className="inline-link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 
   return (
-    <div style={{ paddingTop: 64 }}>
-
-      {/* Hero */}
-      <section style={{ background: 'linear-gradient(160deg, #f7f5f0 0%, #e8f5ef 100%)', padding: '72px 24px 56px', textAlign: 'center' }}>
-        <div style={{ maxWidth: 600, margin: '0 auto' }}>
-          <h1 className="serif" style={{ fontSize: 'clamp(30px, 5vw, 48px)', fontWeight: 700, color: '#1a1a1a', marginBottom: 16 }}>
-            Let's talk.
-          </h1>
-          <p style={{ fontSize: 17, color: '#3d3d3d', lineHeight: 1.65 }}>
-            Whether you're a future business owner, an investor, or a community partner — we'd love to hear from you.
-          </p>
+    <>
+      <section className="page-hero">
+        <div className="narrow stack">
+          <h1 className="h1">{t.title}</h1>
+          <p className="lead">{t.sub}</p>
         </div>
       </section>
 
-      {/* Contact form */}
-      <section style={{ padding: '64px 24px 96px', background: '#fff' }}>
-        <div style={{ maxWidth: 600, margin: '0 auto' }}>
-
-          {/* Tabs */}
-          <div style={{ display: 'flex', background: '#f7f5f0', borderRadius: 12, padding: 4, marginBottom: 36 }}>
-            {[['user', '🚀 I want to try eMentor'], ['investor', '💼 I\'m an investor / partner']].map(([key, label]) => (
-              <button
-                key={key}
-                onClick={() => { setTab(key); setSubmitted(false); setError(null); setForm({ name: '', email: '', venture: '', message: '' }); }}
-                style={{
-                  flex: 1, padding: '11px 12px', borderRadius: 9, border: 'none', cursor: 'pointer',
-                  fontSize: 13, fontWeight: 600,
-                  background: tab === key ? '#fff' : 'transparent',
-                  color: tab === key ? '#1a1a1a' : '#6b6b6b',
-                  boxShadow: tab === key ? '0 1px 4px rgba(0,0,0,0.1)' : 'none',
-                  transition: 'all 0.15s',
-                }}
-              >{label}</button>
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="narrow stack">
+          <div className="tabs" role="tablist">
+            {['user', 'investor'].map(key => (
+              <button key={key} type="button" role="tab" aria-selected={tab === key}
+                className={`tab${tab === key ? ' tab-on' : ''}`} onClick={() => choose(key)}>
+                {t.tabs[key]}
+              </button>
             ))}
           </div>
 
-          {submitted ? (
-            <div style={{ textAlign: 'center', padding: '48px 24px', background: '#e8f5ef', borderRadius: 16, border: '1px solid #b8dece' }}>
-              <div style={{ fontSize: 40, marginBottom: 16 }}>✅</div>
-              <h2 className="serif" style={{ fontSize: 24, fontWeight: 700, color: '#1a1a1a', marginBottom: 8 }}>Got it — thank you!</h2>
-              <p style={{ fontSize: 15, color: '#3d3d3d', lineHeight: 1.6 }}>
-                {tab === 'user'
-                  ? "We'll be in touch within 24 hours. In the meantime, try the app — no sign-up needed."
-                  : "We'll send you the investor deck within 24 hours and suggest a time to connect."}
-              </p>
-              {tab === 'user' && (
-                <a href="https://app.ementor.ai" className="btn-primary" style={{ marginTop: 20 }}>
-                  Try the app now →
-                </a>
-              )}
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit}>
-              {tab === 'user' ? (
-                <>
-                  <div style={{ marginBottom: 20 }}>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3d3d3d', marginBottom: 6 }}>Your name</label>
-                    <input type="text" required placeholder="Maria Hernandez" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                      style={{ width: '100%', padding: '12px 14px', borderRadius: 10, border: '1px solid #e2ddd6', fontSize: 15, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
-                  </div>
-                  <div style={{ marginBottom: 20 }}>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3d3d3d', marginBottom: 6 }}>Email</label>
-                    <input type="email" required placeholder="maria@example.com" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
-                      style={{ width: '100%', padding: '12px 14px', borderRadius: 10, border: '1px solid #e2ddd6', fontSize: 15, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
-                  </div>
-                  <div style={{ marginBottom: 28 }}>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3d3d3d', marginBottom: 6 }}>What type of venture are you thinking about?</label>
-                    <select value={form.venture} onChange={e => setForm(f => ({ ...f, venture: e.target.value }))}
-                      style={{ width: '100%', padding: '12px 14px', borderRadius: 10, border: '1px solid #e2ddd6', fontSize: 15, outline: 'none', fontFamily: 'inherit', background: '#fff', color: form.venture ? '#1a1a1a' : '#6b6b6b', boxSizing: 'border-box' }}>
-                      <option value="">Select a venture type...</option>
-                      {VENTURES.map(v => <option key={v} value={v}>{v}</option>)}
+          <article className="card contact-card">
+            {submitted ? (
+              <div className="home-done" role="status">
+                <p className="h3">✓ {t.doneTitle}</p>
+                <p className="text">{isInvestor ? t.doneInvestor : t.doneUser}</p>
+                {!isInvestor && <a className="link" href={appUrl()}>{t.openApp}</a>}
+              </div>
+            ) : (
+              <form className="stack contact-form" onSubmit={handleSubmit}>
+                <label className="field">
+                  <span className="field-label">{t.name}</span>
+                  <input className="input" type="text" autoComplete="name" required
+                    placeholder={isInvestor ? t.investorNamePh : t.namePh} value={form.name} onChange={set('name')} />
+                </label>
+                <label className="field">
+                  <span className="field-label">{t.email}</span>
+                  <input className="input" type="email" autoComplete="email" required
+                    placeholder={isInvestor ? t.investorEmailPh : t.emailPh} value={form.email} onChange={set('email')} />
+                </label>
+                {isInvestor ? (
+                  <label className="field">
+                    <span className="field-label">{t.interest}</span>
+                    <textarea className="input" required rows={5} placeholder={t.interestPh} value={form.message} onChange={set('message')} />
+                  </label>
+                ) : (
+                  <label className="field">
+                    <span className="field-label">{t.venture}</span>
+                    <select className="input" value={form.venture} onChange={set('venture')}>
+                      <option value="">{t.venturePh}</option>
+                      {VENTURES.map(([value, es]) => <option key={value} value={value}>{lang === 'es' ? es : value}</option>)}
                     </select>
-                  </div>
-                  <button type="submit" disabled={sending} className="btn-primary" style={{ width: '100%', justifyContent: 'center', padding: '14px', fontSize: 15, opacity: sending ? 0.7 : 1 }}>
-                    {sending ? 'Sending…' : 'Get early access →'}
-                  </button>
-                  <p style={{ textAlign: 'center', marginTop: 12, fontSize: 13, color: '#6b6b6b' }}>
-                    Or <a href="https://app.ementor.ai" style={{ color: '#1a8a5a', textDecoration: 'underline' }}>try the app now</a> — no sign-up needed.
+                  </label>
+                )}
+                <button type="submit" className="btn-primary" disabled={sending}>{sending ? t.sending : t.send}</button>
+                {!isInvestor && (
+                  <p className="note" style={{ textAlign: 'center' }}>
+                    {t.orApp[0]}<a className="inline-link" href={appUrl()}>{t.orApp[1]}</a>{t.orApp[2]}
                   </p>
-                </>
-              ) : (
-                <>
-                  <div style={{ marginBottom: 20 }}>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3d3d3d', marginBottom: 6 }}>Your name</label>
-                    <input type="text" required placeholder="John Smith" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                      style={{ width: '100%', padding: '12px 14px', borderRadius: 10, border: '1px solid #e2ddd6', fontSize: 15, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
+                )}
+                {error && (
+                  <div className="form-error" role="alert">
+                    <p style={{ fontWeight: 700, marginBottom: 4 }}>{t.failTitle}</p>
+                    <p>{t.fail[0]}{mail}{t.fail[1]}<code>{error}</code></p>
                   </div>
-                  <div style={{ marginBottom: 20 }}>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3d3d3d', marginBottom: 6 }}>Email</label>
-                    <input type="email" required placeholder="john@fund.com" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
-                      style={{ width: '100%', padding: '12px 14px', borderRadius: 10, border: '1px solid #e2ddd6', fontSize: 15, outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
-                  </div>
-                  <div style={{ marginBottom: 28 }}>
-                    <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#3d3d3d', marginBottom: 6 }}>Tell us about your interest</label>
-                    <textarea required rows={5} placeholder="I'm a partner at [fund/org] and I'm interested in..." value={form.message} onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
-                      style={{ width: '100%', padding: '12px 14px', borderRadius: 10, border: '1px solid #e2ddd6', fontSize: 15, outline: 'none', fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box' }} />
-                  </div>
-                  <button type="submit" disabled={sending} className="btn-primary" style={{ width: '100%', justifyContent: 'center', padding: '14px', fontSize: 15, opacity: sending ? 0.7 : 1 }}>
-                    {sending ? 'Sending…' : 'Request investor deck →'}
-                  </button>
-                </>
-              )}
+                )}
+              </form>
+            )}
+          </article>
 
-              {error && (
-                <div style={{ marginTop: 18, padding: '14px 16px', borderRadius: 10, background: '#fdf3e0', border: '1px solid #f0d9a8' }}>
-                  <p style={{ fontSize: 14, fontWeight: 600, color: '#8a5a08', marginBottom: 6 }}>
-                    That didn't send.
-                  </p>
-                  <p style={{ fontSize: 13, color: '#6b6b6b', lineHeight: 1.6 }}>
-                    Please email <a href="mailto:hello@ementor.ai" style={{ color: '#1a8a5a', textDecoration: 'underline' }}>hello@ementor.ai</a> instead, and tell us it said:{' '}
-                    <span style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 12 }}>{error}</span>
-                  </p>
-                </div>
-              )}
-            </form>
-          )}
+          <div className="grid contact-info">
+            <article className="card card-quiet">
+              <p className="label-caps">{t.emailLabel}</p>
+              <p className="text">{mail}</p>
+            </article>
+            <article className="card card-quiet">
+              <p className="label-caps">{t.basedLabel}</p>
+              <p className="text">{t.based}</p>
+            </article>
+          </div>
         </div>
       </section>
-
-      {/* Info cards */}
-      <section style={{ padding: '0 24px 80px', background: '#fff' }}>
-        <div style={{ maxWidth: 600, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-          {[
-            { icon: '📧', title: 'Email us', desc: 'hello@ementor.ai', sub: 'We respond within 24 hours' },
-            { icon: '📍', title: 'Based in', desc: 'Bay Area, CA', sub: 'Serving underserved communities' },
-          ].map((item, i) => (
-            <div key={i} style={{ padding: '20px', background: '#f7f5f0', borderRadius: 12, border: '1px solid #e2ddd6' }}>
-              <div style={{ fontSize: 24, marginBottom: 8 }}>{item.icon}</div>
-              <p style={{ fontSize: 13, fontWeight: 700, color: '#1a1a1a', marginBottom: 2 }}>{item.title}</p>
-              <p style={{ fontSize: 14, color: '#1a8a5a', fontWeight: 600, marginBottom: 2 }}>{item.desc}</p>
-              <p style={{ fontSize: 12, color: '#6b6b6b' }}>{item.sub}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-    </div>
+    </>
   );
 }

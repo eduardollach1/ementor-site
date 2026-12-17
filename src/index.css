@@ -1,103 +1,347 @@
-/* eMentor Marketing Site — Global Styles */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* eMentor marketing site — global styles.
+ *
+ * The look is the app's (app.ementor.ai, src/styles/global.css): the same
+ * colour tokens, the off-white page, white cards with a 16px radius, the
+ * uppercase label, the green buttons with a 12px radius, and the app's three
+ * typefaces — DM Sans for text, DM Serif Display for headings, DM Mono for
+ * figures. Until December 2026 this site ran on Lora and Inter and its own
+ * palette, so a visitor who tapped "Try the app" landed somewhere that
+ * looked like another company's product.
+ *
+ * Phones first: most visitors arrive on one. Every tap target is at least
+ * 44px tall, inputs are 16px so iOS does not zoom into them, and nothing is
+ * wider than the screen at 375px.
+ */
 
 :root {
-  --green: #1a8a5a;
-  --green-d: #146b46;
+  --green:   #1a8a5a;
+  --green-d: #0d6e47;
   --green-l: #e8f5ef;
-  --green-m: #b8dece;
-  --amber: #b45309;
-  --amber-l: #fef3c7;
-  --ink: #1a1a1a;
-  --ink-2: #3d3d3d;
-  --ink-3: #6b6b6b;
-  --bg: #f7f5f0;
-  --white: #ffffff;
-  --border: #e2ddd6;
+  --green-m: #c3e8d6;
+  --amber:   #c47d0e;
+  --amber-l: #fdf3e0;
+  --red:     #c0392b;
+  --red-l:   #fdecea;
+  --blue:    #1e5cb3;
+  --blue-l:  #e5edf9;
+  --ink:     #1a1a1a;
+  --ink-2:   #444444;
+  --ink-3:   #777777;
+  --ink-4:   #bbbbbb;
+  --muted:   #555555; /* the app's card titles and kickers: #777 is too faint for 11px text on the off-white */
+  --bg:      #f7f5f0;
+  --white:   #ffffff;
+  --border:  #e2ddd6;
+  --line:    #efebe4;
 }
 
-html { scroll-behavior: smooth; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--white);
+  font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* DM Serif Display has one weight. Without this the browser smears a fake
+     bold onto any heading that asks for one (the app's note, global.css). */
+  font-synthesis: none;
+  font-size: 16px;
+  line-height: 1.55;
+  background: var(--bg);
   color: var(--ink);
-  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
-.serif { font-family: 'Lora', Georgia, serif; }
-
 a { color: inherit; text-decoration: none; }
-button { font-family: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
 img { display: block; max-width: 100%; }
 
-.container {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0 24px;
-}
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 28px;
-  background: var(--green);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  font-size: 15px;
+/* ── Type ─────────────────────────────────────────────────────────────── */
+
+.serif { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; }
+.mono  { font-family: 'DM Mono', ui-monospace, Menlo, monospace; }
+
+.label-caps {
+  font-size: 11px;
   font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s, transform 0.1s;
-  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
 }
-.btn-primary:hover { background: var(--green-d); transform: translateY(-1px); }
 
-.btn-outline {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 13px 26px;
-  background: transparent;
-  color: var(--green);
-  border: 1.5px solid var(--green);
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
-  text-decoration: none;
+/* Page titles and section titles: the serif, at its one weight. */
+.h1 {
+  font-family: 'DM Serif Display', Georgia, serif; font-weight: 400;
+  font-size: clamp(32px, 6vw, 48px); line-height: 1.1; letter-spacing: -0.01em;
+  color: var(--ink); text-wrap: balance;
 }
-.btn-outline:hover { background: var(--green-l); }
+.h2 {
+  font-family: 'DM Serif Display', Georgia, serif; font-weight: 400;
+  font-size: clamp(26px, 4.4vw, 34px); line-height: 1.15;
+  color: var(--ink); text-wrap: balance;
+}
+.h3 { font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--ink); }
 
-.btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 20px;
-  background: transparent;
-  color: var(--ink-2);
+.lead { font-size: 17px; line-height: 1.55; color: var(--ink-2); max-width: 60ch; }
+.text { font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.note { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.text b, .lead b { color: var(--ink); font-weight: 700; }
+
+/* ── Layout ───────────────────────────────────────────────────────────── */
+
+.wrap   { width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+.narrow { width: 100%; max-width: 720px;  margin: 0 auto; padding: 0 20px; }
+
+.section { padding: 28px 0; }
+.section-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 22px; }
+
+.grid {
+  display: grid; gap: 12px;
+  /* min(100%, …) so a column never asks for more than a 375px phone has. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+.grid-2 {
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+}
+
+.stack { display: flex; flex-direction: column; gap: 10px; }
+
+/* ── Cards ────────────────────────────────────────────────────────────── */
+
+.card {
+  background: var(--white);
+  border-radius: 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s;
-  text-decoration: none;
+  padding: 18px 18px 16px;
+  display: flex; flex-direction: column; gap: 8px;
+  min-width: 0;
 }
-.btn-ghost:hover { background: var(--bg); color: var(--ink); }
+.card-sentence { font-size: 15px; line-height: 1.45; color: var(--ink); }
+.card-promise { border-left: 4px solid var(--green); border-radius: 4px 16px 16px 4px; }
+.card-quiet { background: var(--bg); box-shadow: none; }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.fade-up   { animation: fadeUp 0.65s ease both; }
-.fade-up-2 { animation: fadeUp 0.65s ease 0.12s both; }
-.fade-up-3 { animation: fadeUp 0.65s ease 0.24s both; }
-.fade-up-4 { animation: fadeUp 0.65s ease 0.36s both; }
+.fig { font-family: 'DM Mono', ui-monospace, monospace; font-weight: 500; }
 
-@media (max-width: 768px) {
-  .container { padding: 0 16px; }
+/* ── Buttons and links ────────────────────────────────────────────────── */
+
+.btn-primary,
+.btn-secondary,
+.btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 50px; padding: 0 22px; border-radius: 12px;
+  font-size: 15px; font-weight: 600; line-height: 1.25; text-align: center; text-wrap: balance;
+  cursor: pointer; transition: background 0.15s, border-color 0.15s;
 }
+.btn-primary { background: var(--green); color: var(--white); border: none; }
+.btn-primary:hover { background: var(--green-d); }
+.btn-primary:disabled { background: var(--ink-4); cursor: not-allowed; }
+.btn-secondary { background: var(--white); color: var(--green-d); border: 1.5px solid var(--green); }
+.btn-secondary:hover { background: var(--green-l); }
+.btn-ghost { background: transparent; color: var(--ink-2); border: 1.5px solid var(--border); font-weight: 500; }
+.btn-ghost:hover { border-color: var(--ink-3); }
+
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* An inline text link that is still a finger-sized target. */
+.link {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-size: 15px; font-weight: 600; color: var(--green-d);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+/* A link inside a sentence. The vertical padding does not move the line but
+   makes the tap area finger-sized (the app's trick, ScoreCards .weighBtn). */
+.inline-link {
+  color: var(--green-d); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere;
+  padding: 14px 0; margin: -14px 0;
+}
+
+/* ── Forms ────────────────────────────────────────────────────────────── */
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.input {
+  width: 100%; min-height: 48px; padding: 12px 14px;
+  border: 1.5px solid var(--border); border-radius: 12px; background: var(--white);
+  font-size: 16px; /* 16px or iOS zooms the page when the field takes focus */
+  color: var(--ink); outline: none;
+}
+.input:focus { border-color: var(--green); }
+textarea.input { resize: vertical; min-height: 120px; }
+
+.form-error {
+  padding: 12px 14px; border-radius: 12px; background: var(--amber-l); border: 1px solid #f0d9a8;
+  font-size: 14px; line-height: 1.5; color: #6b4500;
+}
+.form-error code { font-family: 'DM Mono', ui-monospace, monospace; font-size: 13px; overflow-wrap: anywhere; }
+
+/* ── Phones ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .wrap, .narrow { padding: 0 16px; }
+  .section { padding: 20px 0; }
+  .btn-row > .btn-primary, .btn-row > .btn-secondary, .btn-row > .btn-ghost { width: 100%; }
+}
+
+/* ── The bar ──────────────────────────────────────────────────────────── */
+
+.nav { position: sticky; top: 0; z-index: 100; background: var(--white); border-bottom: 1px solid var(--border); }
+.nav-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
+.nav-logo { display: inline-flex; align-items: center; min-height: 44px; flex-shrink: 0; }
+.nav-logo img { height: 30px; width: auto; }
+
+.nav-desktop { display: flex; align-items: center; gap: 4px; }
+.nav-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px;
+  font-size: 14.5px; font-weight: 500; color: var(--ink-2);
+}
+.nav-link:hover { color: var(--ink); background: var(--bg); }
+.nav-link-on { color: var(--green-d); background: var(--green-l); font-weight: 600; }
+.nav-cta { min-height: 44px; padding: 0 18px; font-size: 14.5px; margin-left: 6px; white-space: nowrap; }
+
+.nav-picker { position: relative; margin-left: 4px; }
+.nav-market-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 10px;
+  background: var(--white); border: 1px solid var(--border); border-radius: 10px;
+  font-size: 14px; color: var(--ink);
+}
+.nav-chev { color: var(--muted); transition: transform 0.2s; }
+.nav-chev-open { transform: rotate(180deg); }
+.nav-dropdown {
+  position: absolute; top: calc(100% + 6px); right: 0; width: 280px; max-width: calc(100vw - 32px);
+  background: var(--white); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); overflow: hidden;
+}
+
+.nav-markets { display: flex; flex-direction: column; }
+.nav-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px;
+  background: none; border: none; border-bottom: 1px solid var(--line);
+  font-size: 15px; color: var(--ink); text-align: left;
+}
+.nav-row:hover { background: var(--bg); }
+.nav-row-on { font-weight: 700; background: var(--green-l); }
+.nav-ask { color: var(--green-d); font-weight: 600; border-bottom: none; }
+.nav-ask-form { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; }
+.nav-ask-form .btn-primary { min-height: 48px; }
+.nav-ask-done { padding: 14px 16px; font-size: 14px; line-height: 1.45; color: var(--green-d); }
+
+.nav-mobile { display: none; align-items: center; gap: 6px; }
+.nav-burger { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px; }
+.nav-burger span { display: flex; flex-direction: column; gap: 5px; }
+.nav-burger i { display: block; width: 22px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform 0.2s, opacity 0.2s; }
+.nav-burger-x i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-burger-x i:nth-child(2) { opacity: 0; }
+.nav-burger-x i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.nav-panel { border-top: 1px solid var(--border); background: var(--white); padding-bottom: 12px; max-height: calc(100vh - 61px); overflow-y: auto; }
+.nav-panel .wrap { padding: 0; }
+.nav-menu { display: flex; flex-direction: column; }
+.nav-menu-cta { margin: 14px 16px 4px; }
+
+@media (max-width: 900px) {
+  .nav-desktop { display: none; }
+  .nav-mobile { display: flex; }
+}
+@media (min-width: 901px) {
+  .nav-panel { display: none; }
+}
+
+/* ── The foot ─────────────────────────────────────────────────────────── */
+
+.foot { background: var(--white); border-top: 1px solid var(--border); padding: 40px 0 28px; margin-top: 24px; }
+.foot-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 28px 48px; }
+.foot-brand { display: flex; flex-direction: column; gap: 10px; max-width: 320px; }
+.foot-brand img { height: 28px; width: auto; align-self: flex-start; }
+.foot-cols { display: flex; flex-wrap: wrap; gap: 28px 56px; }
+.foot-col { display: flex; flex-direction: column; gap: 2px; }
+.foot-col .label-caps { margin-bottom: 4px; }
+.foot-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--ink-2); overflow-wrap: anywhere; }
+.foot-link:hover { color: var(--green-d); text-decoration: underline; text-underline-offset: 3px; }
+.foot-bottom { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+
+/* ── Pages ────────────────────────────────────────────────────────────── */
+
+/* A figure inside a sentence: the app's card sentences set it in DM Mono,
+   in the card's colour (blue: worth a look, not a verdict). */
+.num { font-family: 'DM Mono', ui-monospace, monospace; font-weight: 500; color: var(--blue); }
+
+.page-hero { padding: 48px 0 28px; }
+.page-hero .stack { gap: 12px; }
+
+/* The home headline is the app's (Welcome.module.css, 5 Oct 2026: "DM Sans
+   in black, go ahead"): semibold, set tight. It is a statement; green means
+   "your move", so the two choices under it carry the colour. */
+.home-hero { padding: 56px 0 36px; }
+.home-hero .stack { gap: 14px; max-width: 720px; }
+.home-title {
+  font-family: 'DM Sans', system-ui, sans-serif; font-weight: 600;
+  font-size: clamp(31px, 5.6vw, 48px); line-height: 1.12; letter-spacing: -0.02em;
+  color: var(--ink); text-wrap: balance;
+}
+.home-forks { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
+.home-forks > a { flex: 1 1 260px; }
+
+.home-terms { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+.home-terms b { color: var(--ink); }
+
+/* Not built yet: a drawing, not a card you can tap. */
+.card-drawing { background: transparent; box-shadow: none; border-style: dashed; border-color: #d3cdc3; }
+
+.home-box { padding: 24px 22px; gap: 12px; }
+.home-form { display: flex; flex-wrap: wrap; gap: 10px; }
+.home-form .input { flex: 1 1 200px; }
+.home-form .btn-primary { flex: 0 0 auto; min-height: 48px; }
+.home-done { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; background: var(--green-l); color: var(--green-d); }
+.home-done .h3 { color: var(--green-d); }
+
+@media (max-width: 640px) {
+  .home-hero, .page-hero { padding: 28px 0 20px; }
+  .home-forks > a { flex-basis: 100%; }
+  .home-form .btn-primary { flex: 1 1 100%; }
+}
+
+/* How it works: numbered steps, each a card. */
+.steps { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; }
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-top: 14px;
+  border-radius: 50%; background: var(--green); color: var(--white); font-size: 15px; font-weight: 500;
+}
+.step-bullets { display: flex; flex-direction: column; gap: 4px; padding-left: 18px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.chip {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--green-d); background: var(--green-l); border-radius: 4px; padding: 2px 7px;
+}
+.doors { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.doors li { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.45; }
+.doors b { color: var(--ink); }
+.doors span { color: var(--ink-2); }
+
+.cover { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 4px 0; }
+.cover th, .cover td { text-align: left; padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cover thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.cover tbody th { font-weight: 600; color: var(--ink); }
+.cover td:last-child, .cover th:last-child { text-align: right; padding-right: 0; }
+
+@media (max-width: 640px) {
+  .step { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .step-num { margin-top: 0; width: 30px; height: 30px; font-size: 14px; }
+}
+
+/* Contact: two tabs, then the form in a card. */
+.tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: #ece8e1; }
+.tab {
+  flex: 1 1 0; min-height: 48px; padding: 6px 10px; border-radius: 11px;
+  font-size: 14.5px; font-weight: 600; line-height: 1.25; color: var(--muted); text-wrap: balance;
+}
+.tab-on { background: var(--white); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1); }
+.contact-card { padding: 22px 20px; }
+.contact-form { gap: 16px; }
+.contact-form .btn-primary { width: 100%; }
+select.input { appearance: none; -webkit-appearance: none; padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; }

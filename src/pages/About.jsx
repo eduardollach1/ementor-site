@@ -1,147 +1,160 @@
-const TEAM = [
-  {
-    name: 'Eduardo Llach',
-    role: 'Founder & CEO',
-    bio: 'Serial entrepreneur and business strategist. Built eMentor after watching too many promising small business owners fail not from lack of effort, but from lack of information.',
-  },
-];
+import { Link } from 'react-router-dom';
+import { useMarket } from '../context/MarketContext';
+import { APP_PATHS, CONTACT_EMAIL } from '../lib/appFacts';
+import { NUMBERS_ARE_YOURS, SAY_NO } from '../lib/copy';
 
-const MISSION_STATS = [
-  { number: '50%', label: 'of small businesses fail in year 1', color: '#c0392b' },
-  { number: '82%', label: 'cite cash flow as the primary cause', color: '#b45309' },
-  { number: '0', label: 'affordable AI advisors existed for them', color: '#1a8a5a' },
-];
+// ── About, rewritten from the app's About page (December 2026) ───────────
+//
+// "Who is behind it" is the app's text, Eduardo's own words (1 Oct 2026).
+//
+// Gone, with the reason:
+//   - "50% of small businesses fail in year 1": wrong. BLS has about 1 in 5
+//     in the first year and about half by year five (the home page links
+//     the BLS figures, for the US only).
+//   - "82% cite cash flow", "0 affordable AI advisors existed", "$5,000+
+//     consulting firm / $400/hour attorney / $300/hour CPA", "dropped 99% in
+//     3 years": no source.
+//   - The East Palo Alto block (29,000 residents, no chain grocery, $150K
+//     average capital, 9 venture types): unsourced and out of date, and it
+//     framed a test market as the mission. The mission is Latin America and
+//     Africa.
+//   - "Serial entrepreneur and business strategist" and "Built by operators,
+//     for operators": not Eduardo's words; his are below.
+
+const CONTENT = {
+  en: {
+    title: 'What eMentor is',
+    sub: 'eMentor shows you the numbers for your idea in your city, and says no when the numbers say no.',
+    whoLabel: 'Who is behind it',
+    whoLine: 'eMentor is built by Eduardo F. Llach in Palo Alto.',
+    whoFocus: 'We are focused on helping all entrepreneurs succeed in their ventures. We have started with local solo and micro entrepreneurs in the US (SF Bay Area first), El Salvador (Latin America next), and parts of Africa.',
+    whoData: 'We are using available local data for the analysis and recommendations and will expand the dataset as we grow.',
+    whoReach: 'You can reach Eduardo at',
+    missionLabel: 'Where we’re going',
+    mission: 'Our mission markets are Latin America and Africa. The San Francisco Bay Area is a test market: it’s where we can try things fastest, not where we’re aiming.',
+    howLabel: 'How we work',
+    howTitle: 'Bad news is the product.',
+    howIntro: 'A tool that only ever says “looks great” isn’t telling anyone anything. So the app keeps a few rules.',
+    rules: [
+      ['Every estimate is labelled.', 'Most figures come from public data, not from measuring. Where a figure is checked, the app names its source; where it isn’t, the app marks it as an estimate.'],
+      ['When we don’t know, we say so.', 'An honest “we don’t have this yet” beats an invented answer. Where there is no verified figure, there is no figure.'],
+      ['We never route around the law.', 'Where a cheaper legal route exists, the app shows it. Where none exists, it says so. It never suggests skipping a permit.'],
+    ],
+    realTitle: 'What’s real, and what’s a drawing',
+    realBody: 'We would rather show you a plan than a button that pretends to work. The app’s own “What eMentor is” page lists every part of eMentor and where it actually stands today: ready, partly built, or designed and not built.',
+    realLink: 'See every part and where it stands →',
+    notAdvice: 'eMentor gives estimates from public data, and marks which figures are estimates. It is not financial, legal, tax or investment advice. Check with a professional before you sign a lease, borrow, or spend your savings.',
+    ctaTitle: 'Talk to us',
+    ctaText: ['Write to Eduardo at ', ', or use the contact form.'],
+    ctaContact: 'Contact →',
+    privacy: 'Privacy and terms',
+  },
+  es: {
+    title: 'Qué es eMentor',
+    sub: 'eMentor te muestra los números de tu idea en tu zona, y te dice que no cuando los números dicen que no.',
+    whoLabel: 'Quién está detrás',
+    whoLine: 'eMentor lo construye Eduardo F. Llach, en Palo Alto.',
+    whoFocus: 'Nos enfocamos en ayudar a todos los emprendedores a tener éxito en sus negocios. Empezamos con emprendedores locales que trabajan solos o tienen un micronegocio, en Estados Unidos (primero el Área de la Bahía de San Francisco), El Salvador (y después el resto de América Latina) y partes de África.',
+    whoData: 'Usamos los datos locales disponibles para el análisis y las recomendaciones, y ampliaremos esos datos a medida que crezcamos.',
+    whoReach: 'Puedes escribirle a Eduardo a',
+    missionLabel: 'Hacia dónde vamos',
+    mission: 'Nuestros mercados de misión son América Latina y África. El Área de la Bahía de San Francisco es un mercado de prueba: ahí podemos probar cosas más rápido, pero no es nuestro objetivo.',
+    howLabel: 'Cómo trabajamos',
+    howTitle: 'Las malas noticias son el producto.',
+    howIntro: 'Una herramienta que siempre dice «se ve muy bien» no le está diciendo nada a nadie. Por eso la app sigue unas pocas reglas.',
+    rules: [
+      ['Cada estimado va marcado.', 'La mayoría de las cifras salen de datos públicos, no de mediciones. Cuando una cifra está verificada, la app dice de dónde sale; cuando no, la marca como estimado.'],
+      ['Cuando no sabemos, lo decimos.', 'Un «todavía no tenemos esto» honesto vale más que una respuesta inventada. Donde no hay una cifra verificada, no ponemos ninguna.'],
+      ['Nunca le damos la vuelta a la ley.', 'Cuando existe un camino legal más barato, la app lo muestra. Cuando no existe, lo dice. Nunca sugiere saltarse un permiso.'],
+    ],
+    realTitle: 'Qué es real y qué es un dibujo',
+    realBody: 'Preferimos mostrarte un plan antes que un botón que aparenta funcionar. La página «Qué es eMentor» de la app muestra cada parte de eMentor y dónde está hoy de verdad: lista, a medias, o diseñada y sin construir.',
+    realLink: 'Ver cada parte y dónde está →',
+    notAdvice: 'eMentor da estimaciones a partir de datos públicos, y marca qué cifras son estimaciones. No es asesoría financiera, legal, tributaria ni de inversión. Consulta con un profesional antes de firmar un alquiler, pedir un préstamo o gastar tus ahorros.',
+    ctaTitle: 'Hablemos',
+    ctaText: ['Escríbele a Eduardo a ', ', o usa el formulario de contacto.'],
+    ctaContact: 'Contacto →',
+    privacy: 'Privacidad y condiciones',
+  },
+};
 
 export default function About() {
+  const { appUrl, lang } = useMarket();
+  const t = CONTENT[lang];
+  const mail = <a className="inline-link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
+
+  // The app's first promise leads the rules; its second (your numbers) ends them.
+  const rules = [[SAY_NO[lang].title, SAY_NO[lang].text], ...t.rules, [NUMBERS_ARE_YOURS[lang].title, NUMBERS_ARE_YOURS[lang].text]];
+
   return (
-    <div style={{ paddingTop: 64 }}>
-
-      {/* Hero */}
-      <section style={{ background: 'linear-gradient(160deg, #f7f5f0 0%, #e8f5ef 100%)', padding: '80px 24px 64px' }}>
-        <div style={{ maxWidth: 760, margin: '0 auto', textAlign: 'center' }}>
-          <p style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#1a8a5a', marginBottom: 14 }}>Our mission</p>
-          <h1 className="serif" style={{ fontSize: 'clamp(32px, 5vw, 52px)', fontWeight: 700, color: '#1a1a1a', lineHeight: 1.2, marginBottom: 24 }}>
-            Level the playing field for small business.
-          </h1>
-          <p style={{ fontSize: 18, color: '#3d3d3d', lineHeight: 1.7, maxWidth: 600, margin: '0 auto' }}>
-            Every year, hundreds of thousands of people invest their life savings into a small business — without the information they need to succeed. eMentor changes that.
-          </p>
+    <>
+      <section className="page-hero">
+        <div className="narrow stack">
+          <h1 className="h1">{t.title}</h1>
+          <p className="lead">{t.sub}</p>
         </div>
       </section>
 
-      {/* The problem */}
-      <section style={{ padding: '80px 24px', background: '#fff' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center' }}>
-            <div>
-              <p style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#c0392b', marginBottom: 14 }}>The problem</p>
-              <h2 className="serif" style={{ fontSize: 'clamp(26px, 3.5vw, 38px)', fontWeight: 700, color: '#1a1a1a', marginBottom: 20, lineHeight: 1.25 }}>
-                Most small business owners are flying blind.
-              </h2>
-              <p style={{ fontSize: 15, color: '#3d3d3d', lineHeight: 1.75, marginBottom: 16 }}>
-                A large consulting firm charges $5,000+ for the kind of market analysis eMentor delivers in 5 minutes. A business attorney charges $400/hour. A CPA charges $300/hour.
-              </p>
-              <p style={{ fontSize: 15, color: '#3d3d3d', lineHeight: 1.75, marginBottom: 16 }}>
-                Most first-time founders — especially in underserved communities — have none of these. They rely on gut instinct and hope. And 50% of them fail within the first year.
-              </p>
-              <p style={{ fontSize: 15, color: '#3d3d3d', lineHeight: 1.75 }}>
-                The data to make better decisions exists. We built eMentor to put it in their hands.
-              </p>
-            </div>
-            <div>
-              {MISSION_STATS.map((s, i) => (
-                <div key={i} style={{
-                  padding: '28px 24px', borderRadius: 14, marginBottom: 16,
-                  background: '#f7f5f0', border: '1px solid #e2ddd6',
-                }}>
-                  <p className="serif" style={{ fontSize: 40, fontWeight: 700, color: s.color, marginBottom: 6 }}>{s.number}</p>
-                  <p style={{ fontSize: 14, color: '#6b6b6b' }}>{s.label}</p>
-                </div>
-              ))}
-            </div>
+      {/* ── Who is behind it, and where it is going ── */}
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="narrow stack">
+          <article className="card">
+            <p className="label-caps">{t.whoLabel}</p>
+            <p className="h3">{t.whoLine}</p>
+            <p className="text">{t.whoFocus}</p>
+            <p className="text">{t.whoData}</p>
+            <p className="text">{t.whoReach} {mail}</p>
+          </article>
+          <article className="card">
+            <p className="label-caps">{t.missionLabel}</p>
+            <p className="text">{t.mission}</p>
+          </article>
+        </div>
+      </section>
+
+      {/* ── Bad news is the product ── */}
+      <section className="section">
+        <div className="narrow">
+          <div className="section-head">
+            <p className="label-caps">{t.howLabel}</p>
+            <h2 className="h2">{t.howTitle}</h2>
+            <p className="text">{t.howIntro}</p>
           </div>
-        </div>
-      </section>
-
-      {/* EPA proof of concept */}
-      <section style={{ padding: '80px 24px', background: '#f7f5f0' }}>
-        <div style={{ maxWidth: 800, margin: '0 auto', textAlign: 'center' }}>
-          <p style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#1a8a5a', marginBottom: 14 }}>Proof of concept</p>
-          <h2 className="serif" style={{ fontSize: 'clamp(24px, 3.5vw, 36px)', fontWeight: 700, color: '#1a1a1a', marginBottom: 20, lineHeight: 1.3 }}>
-            Built in East Palo Alto. Ready for everywhere.
-          </h2>
-          <p style={{ fontSize: 15, color: '#3d3d3d', lineHeight: 1.75, marginBottom: 16 }}>
-            eMentor launched with East Palo Alto as its proof-of-concept market — a city of 29,000 residents with zero chain grocery stores, zero hardware stores, and only ~10 taquerias. A community full of entrepreneurial energy but starved of the support systems available in wealthier neighboring cities.
-          </p>
-          <p style={{ fontSize: 15, color: '#3d3d3d', lineHeight: 1.75, marginBottom: 16 }}>
-            The eMentor model works here because the need is acute and the competitive gaps are visible. But the same gaps exist in thousands of zip codes across the US.
-          </p>
-          <div style={{ display: 'flex', gap: 24, justifyContent: 'center', flexWrap: 'wrap', marginTop: 32 }}>
-            {[['29,000', 'EPA residents'], ['0', 'chain grocery stores in EPA'], ['$150K', 'avg. startup capital needed'], ['9', 'venture types supported']].map(([n, l]) => (
-              <div key={l} style={{ textAlign: 'center' }}>
-                <p className="serif" style={{ fontSize: 32, fontWeight: 700, color: '#1a8a5a' }}>{n}</p>
-                <p style={{ fontSize: 12, color: '#6b6b6b', maxWidth: 100 }}>{l}</p>
-              </div>
+          <div className="stack">
+            {rules.map(([title, text]) => (
+              <article className="card card-promise" key={title}>
+                <h3 className="h3">{title}</h3>
+                <p className="text">{text}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Why now */}
-      <section style={{ padding: '80px 24px', background: '#fff' }}>
-        <div style={{ maxWidth: 900, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 48 }}>
-            <p style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#1a8a5a', marginBottom: 14 }}>Why now</p>
-            <h2 className="serif" style={{ fontSize: 'clamp(24px, 3.5vw, 36px)', fontWeight: 700, color: '#1a1a1a', lineHeight: 1.25 }}>
-              Three things aligned to make this possible.
-            </h2>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 24 }}>
-            {[
-              { icon: '🤖', title: 'AI cost curve', desc: 'The cost of delivering institutional-quality analysis has dropped 99% in 3 years. What used to require a $400/hr consultant now takes 2 seconds.' },
-              { icon: '📍', title: 'Local data availability', desc: 'Google Business, census data, permit records, and foot traffic data are now accessible in ways that enable hyper-local market analysis.' },
-              { icon: '📱', title: 'Mobile-first entrepreneurs', desc: 'The demographic that needs eMentor most is also the most mobile-first. A PWA on a phone is their primary computer.' },
-            ].map((item, i) => (
-              <div key={i} style={{ padding: '28px 24px', borderRadius: 14, background: '#f7f5f0', border: '1px solid #e2ddd6' }}>
-                <div style={{ fontSize: 28, marginBottom: 14 }}>{item.icon}</div>
-                <h3 style={{ fontSize: 16, fontWeight: 700, color: '#1a1a1a', marginBottom: 10 }}>{item.title}</h3>
-                <p style={{ fontSize: 13, color: '#6b6b6b', lineHeight: 1.65 }}>{item.desc}</p>
-              </div>
-            ))}
-          </div>
+      {/* ── The app keeps its own build-state list; send people to it ── */}
+      <section className="section">
+        <div className="narrow">
+          <article className="card">
+            <h2 className="h2">{t.realTitle}</h2>
+            <p className="text">{t.realBody}</p>
+            <a className="link" href={appUrl(APP_PATHS.about)}>{t.realLink}</a>
+            <p className="note">{t.notAdvice}</p>
+          </article>
         </div>
       </section>
 
-      {/* Team */}
-      <section style={{ padding: '80px 24px', background: '#f7f5f0' }}>
-        <div style={{ maxWidth: 700, margin: '0 auto', textAlign: 'center' }}>
-          <p style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#1a8a5a', marginBottom: 14 }}>The team</p>
-          <h2 className="serif" style={{ fontSize: 'clamp(24px, 3.5vw, 36px)', fontWeight: 700, color: '#1a1a1a', marginBottom: 40 }}>Built by operators, for operators.</h2>
-          {TEAM.map((member, i) => (
-            <div key={i} style={{ background: '#fff', borderRadius: 16, padding: '32px 28px', border: '1px solid #e2ddd6', textAlign: 'left' }}>
-              <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#e8f5ef', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, marginBottom: 16 }}>👤</div>
-              <h3 style={{ fontSize: 18, fontWeight: 700, color: '#1a1a1a', marginBottom: 4 }}>{member.name}</h3>
-              <p style={{ fontSize: 13, fontWeight: 600, color: '#1a8a5a', marginBottom: 12 }}>{member.role}</p>
-              <p style={{ fontSize: 14, color: '#6b6b6b', lineHeight: 1.65 }}>{member.bio}</p>
+      <section className="section">
+        <div className="narrow">
+          <article className="card home-box">
+            <h2 className="h2">{t.ctaTitle}</h2>
+            <p className="text">{t.ctaText[0]}{mail}{t.ctaText[1]}</p>
+            <div className="btn-row">
+              <Link className="btn-primary" to="/contact">{t.ctaContact}</Link>
+              <a className="btn-ghost" href={appUrl(APP_PATHS.privacy)}>{t.privacy}</a>
             </div>
-          ))}
+          </article>
         </div>
       </section>
-
-      {/* CTA */}
-      <section style={{ padding: '64px 24px', background: '#1a8a5a', textAlign: 'center' }}>
-        <div style={{ maxWidth: 560, margin: '0 auto' }}>
-          <h2 className="serif" style={{ fontSize: 'clamp(24px, 3.5vw, 36px)', fontWeight: 700, color: '#fff', marginBottom: 16 }}>
-            Interested in the mission?
-          </h2>
-          <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.85)', marginBottom: 32 }}>
-            We're looking for early partners, advisors, and investors who believe small business is the backbone of underserved communities.
-          </p>
-          <a href="/contact" className="btn-primary" style={{ background: '#fff', color: '#1a8a5a', fontSize: 15, padding: '14px 28px' }}>
-            Get in touch →
-          </a>
-        </div>
-      </section>
-    </div>
+    </>
   );
 }

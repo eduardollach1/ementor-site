@@ -1,40 +1,61 @@
 import { Link } from 'react-router-dom';
+import { useMarket } from '../context/MarketContext';
+import { APP_PATHS, CONTACT_EMAIL } from '../lib/appFacts';
+
+const T = {
+  en: {
+    // The app's description (its index.html), cut to one line.
+    tagline: 'The numbers for your idea in your city, before you spend your savings.',
+    site: 'eMentor',
+    links: [['/', 'Home'], ['/about', 'About'], ['/how-it-works', 'How it works'], ['/contact', 'Contact']],
+    app: 'The app',
+    open: 'Open the app',
+    privacy: 'Privacy and terms',
+    write: 'Write to us',
+    // The app's privacy page, word for word.
+    notAdvice: 'eMentor gives estimates from public data, and marks which figures are estimates. It is not financial, legal, tax or investment advice.',
+  },
+  es: {
+    tagline: 'Los números de tu idea en tu zona, antes de gastar tus ahorros.',
+    site: 'eMentor',
+    links: [['/', 'Inicio'], ['/about', 'Nosotros'], ['/how-it-works', 'Cómo funciona'], ['/contact', 'Contacto']],
+    app: 'La app',
+    open: 'Abrir la app',
+    privacy: 'Privacidad y condiciones',
+    write: 'Escríbenos',
+    notAdvice: 'eMentor da estimaciones a partir de datos públicos, y marca qué cifras son estimaciones. No es asesoría financiera, legal, tributaria ni de inversión.',
+  },
+};
 
 export default function Footer() {
+  const { appUrl, lang } = useMarket();
+  const t = T[lang];
+
   return (
-    <footer style={{ background: '#1a1a1a', color: '#a0a0a0', padding: '48px 24px 32px' }}>
-      <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 32, marginBottom: 40 }}>
-          <div>
-            <img src="/ementor-logo.png" alt="eMentor" style={{ height: 28, width: 'auto', marginBottom: 12, filter: 'brightness(0) invert(1)' }} />
-            <p style={{ fontSize: 13, lineHeight: 1.6, maxWidth: 260 }}>
-              AI-powered venture advisor for small business owners. Know before you launch.
-            </p>
+    <footer className="foot">
+      <div className="wrap">
+        <div className="foot-top">
+          <div className="foot-brand">
+            <img src="/ementor-logo.png" alt="eMentor" />
+            <p className="text">{t.tagline}</p>
           </div>
-          <div style={{ display: 'flex', gap: 48, flexWrap: 'wrap' }}>
-            <div>
-              <p style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#666', marginBottom: 12 }}>Company</p>
-              {[['/', 'Home'], ['/about', 'About'], ['/how-it-works', 'How it works'], ['/contact', 'Contact']].map(([to, label]) => (
-                <Link key={to} to={to} style={{ display: 'block', fontSize: 14, marginBottom: 8, color: '#a0a0a0', transition: 'color 0.15s' }}
-                  onMouseEnter={e => e.target.style.color = '#fff'}
-                  onMouseLeave={e => e.target.style.color = '#a0a0a0'}
-                >{label}</Link>
-              ))}
+          <div className="foot-cols">
+            <div className="foot-col">
+              <p className="label-caps">{t.site}</p>
+              {t.links.map(([to, label]) => <Link key={to} to={to} className="foot-link">{label}</Link>)}
             </div>
-            <div>
-              <p style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#666', marginBottom: 12 }}>Product</p>
-              {[['https://app.ementor.ai', 'Try the app'], ['https://app.ementor.ai', 'Get your score'], ['/contact', 'Book a demo']].map(([href, label]) => (
-                <a key={label} href={href} style={{ display: 'block', fontSize: 14, marginBottom: 8, color: '#a0a0a0', transition: 'color 0.15s' }}
-                  onMouseEnter={e => e.target.style.color = '#fff'}
-                  onMouseLeave={e => e.target.style.color = '#a0a0a0'}
-                >{label}</a>
-              ))}
+            <div className="foot-col">
+              <p className="label-caps">{t.app}</p>
+              <a href={appUrl(APP_PATHS.home)} className="foot-link">{t.open}</a>
+              <a href={appUrl(APP_PATHS.privacy)} className="foot-link">{t.privacy}</a>
+              <p className="label-caps" style={{ marginTop: 12 }}>{t.write}</p>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="foot-link">{CONTACT_EMAIL}</a>
             </div>
           </div>
         </div>
-        <div style={{ borderTop: '1px solid #2a2a2a', paddingTop: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-          <p style={{ fontSize: 12 }}>© 2026 eMentor. All rights reserved.</p>
-          <p style={{ fontSize: 12 }}>Built for small business owners in underserved communities.</p>
+        <div className="foot-bottom">
+          <p className="note">{t.notAdvice}</p>
+          <p className="note">© 2026 eMentor</p>
         </div>
       </div>
     </footer>

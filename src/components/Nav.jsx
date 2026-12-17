@@ -1,147 +1,148 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useMarket, MARKETS } from '../context/MarketContext';
-import { getSessionId } from '../lib/session';
+import { useMarket } from '../context/MarketContext';
+import { sendExpansionRequest } from '../lib/leads';
 
-function RequestCountryRow() {
-  const [openForm, setOpenForm] = useState(false);
+// The bar, as in the app (its home page's bar): the logo on white, the
+// country, and the way into the app. On a phone the countries open under the
+// bar, in place, and the pages open behind the menu button; both are rows at
+// least 44px tall.
+
+const T = {
+  en: {
+    links: [['/', 'Home'], ['/about', 'About'], ['/how-it-works', 'How it works'], ['/contact', 'Contact']],
+    cta: 'Try the app →',
+    markets: 'Choose a country',
+    menu: 'Menu',
+    ask: 'Ask for your country →',
+    which: 'Which country?',
+    email: 'Email (so we can let you know)',
+    send: 'Send',
+    sending: 'Sending…',
+    retry: 'Try again',
+    saved: 'We don’t cover that country yet — we’ve saved it.',
+    failed: 'That didn’t save. It said:',
+  },
+  es: {
+    links: [['/', 'Inicio'], ['/about', 'Nosotros'], ['/how-it-works', 'Cómo funciona'], ['/contact', 'Contacto']],
+    cta: 'Usar la app →',
+    markets: 'Elige un país',
+    menu: 'Menú',
+    ask: 'Pide tu país →',
+    which: '¿Qué país?',
+    email: 'Correo (para avisarte)',
+    send: 'Enviar',
+    sending: 'Enviando…',
+    retry: 'Intentar de nuevo',
+    saved: 'Todavía no cubrimos ese país — ya lo guardamos.',
+    failed: 'No se guardó. Esto dijo:',
+  },
+};
+
+function Chevron({ open }) {
+  return (
+    <svg className={`nav-chev${open ? ' nav-chev-open' : ''}`} width="14" height="14" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}
+
+// "Ask for your country": writes a row to the app's Expansion Requests
+// table. It used to swallow a failure and say thank you anyway; now the
+// visitor sees what went wrong and can send again.
+function RequestCountry({ t }) {
+  const { market } = useMarket();
+  const [open, setOpen] = useState(false);
   const [country, setCountry] = useState('');
   const [email, setEmail] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState(null);
   const [done, setDone] = useState(false);
 
-  async function submit() {
-    if (!country.trim() || !email.trim() || submitting) return;
-    setSubmitting(true);
-    try {
-      await fetch('https://app.ementor.ai/api/expansion-request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          requested: country.trim(),
-          requestType: 'Country',
-          email: email.trim(),
-          source: 'marketing-site/region-picker',
-          sessionId: getSessionId(),
-        }),
-      });
-    } catch (e) {
-      // best-effort — don't block the UI on network failure
-    }
-    setSubmitting(false);
-    setDone(true);
+  async function submit(e) {
+    e.preventDefault();
+    if (!country.trim() || !email.trim() || sending) return;
+    setSending(true);
+    setError(null);
+    const { ok, detail } = await sendExpansionRequest({
+      requested: country.trim(),
+      requestType: 'Country',
+      email: email.trim(),
+      market: market.key,
+      source: 'marketing-site/region-picker',
+    });
+    setSending(false);
+    if (ok) setDone(true);
+    else setError(detail);
   }
 
-  if (done) {
+  if (done) return <p className="nav-ask-done" role="status">{t.saved}</p>;
+
+  if (!open) {
     return (
-      <div style={{ padding: '10px 14px', fontSize: 12.5, color: '#1a8a5a', lineHeight: 1.4 }}>
-        Thanks! We'll let you know when it's ready.
-      </div>
+      <button type="button" className="nav-row nav-ask" onClick={() => setOpen(true)}>{t.ask}</button>
     );
   }
 
-  if (!openForm) {
-    return (
-      <button onClick={() => setOpenForm(true)} style={{
-        width: '100%', textAlign: 'left',
-        display: 'flex', alignItems: 'center', gap: 10,
-        padding: '10px 14px', border: 'none', cursor: 'pointer',
-        background: '#fff', fontSize: 13, fontWeight: 500, color: '#6b6b6b',
-        borderTop: '1px solid #f0ece6',
-      }}>
-        <span style={{ fontSize: 18 }}>🌍</span>
-        <span style={{ flex: 1 }}>We'll add your Country →</span>
-      </button>
-    );
-  }
-
+  const ready = country.trim() && email.trim() && !sending;
   return (
-    <div style={{ padding: '10px 14px', borderTop: '1px solid #f0ece6', display: 'flex', flexDirection: 'column', gap: 6 }} onClick={e => e.stopPropagation()}>
-      <input
-        placeholder="Which country?"
-        value={country}
-        onChange={e => setCountry(e.target.value)}
-        style={{ width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid #e2ddd6', fontSize: 12.5, outline: 'none' }}
-      />
-      <input
-        type="email"
-        placeholder="Email (so we can let you know)"
-        value={email}
-        onChange={e => setEmail(e.target.value)}
-        style={{ width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid #e2ddd6', fontSize: 12.5, outline: 'none' }}
-      />
-      <button
-        onClick={submit}
-        disabled={!country.trim() || !email.trim() || submitting}
-        style={{
-          width: '100%', padding: '7px 10px', borderRadius: 6, border: 'none',
-          background: '#1a8a5a', color: '#fff', fontSize: 12.5, fontWeight: 600,
-          cursor: 'pointer', opacity: (!country.trim() || !email.trim() || submitting) ? 0.5 : 1,
-        }}
-      >
-        Submit
-      </button>
+    <form className="nav-ask-form" onSubmit={submit}>
+      <input className="input" placeholder={t.which} aria-label={t.which} value={country} onChange={e => setCountry(e.target.value)} />
+      <input className="input" type="email" placeholder={t.email} aria-label={t.email} value={email} onChange={e => setEmail(e.target.value)} />
+      <button type="submit" className="btn-primary" disabled={!ready}>{sending ? t.sending : error ? t.retry : t.send}</button>
+      {error && <p className="form-error" role="alert">{t.failed} <code>{error}</code></p>}
+    </form>
+  );
+}
+
+function MarketList({ t, onPicked }) {
+  const { market, setMarket, MARKETS, marketName } = useMarket();
+  return (
+    <div className="nav-markets" role="group" aria-label={t.markets}>
+      {MARKETS.map(m => (
+        <button key={m.key} type="button" className={`nav-row${m.key === market.key ? ' nav-row-on' : ''}`}
+          aria-current={m.key === market.key || undefined}
+          onClick={() => { setMarket(m); onPicked(); }}>
+          <span aria-hidden="true">{m.flag}</span>
+          <span>{marketName(m)}</span>
+        </button>
+      ))}
+      <RequestCountry t={t} />
     </div>
   );
 }
 
-function RegionPicker() {
+// Desktop: the countries drop down under the button, which sits at the right
+// of the bar, so the list never runs off the screen.
+function DesktopPicker({ t }) {
+  const { market, marketName } = useMarket();
   const [open, setOpen] = useState(false);
-  const { market, setMarket } = useMarket();
   const ref = useRef(null);
 
   useEffect(() => {
-    function handleClick(e) { if (ref.current && !ref.current.contains(e.target)) setOpen(false); }
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, []);
-
-  function pick(m) {
-    if (m.soon) return;
-    setMarket(m);
-    setOpen(false);
-  }
+    if (!open) return undefined;
+    const outside = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const esc = e => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', outside);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', outside);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
 
   return (
-    <div ref={ref} style={{ position: 'relative' }}>
-      <button onClick={() => setOpen(o => !o)} style={{
-        display: 'flex', alignItems: 'center', gap: 6,
-        padding: '7px 12px', borderRadius: 8, cursor: 'pointer',
-        background: 'transparent', border: '1px solid #e2ddd6',
-        fontSize: 13, fontWeight: 500, color: '#3d3d3d',
-        transition: 'all 0.15s',
-      }}>
-        <span>{market.flag}</span>
-        <span>{market.label}</span>
-        <span style={{ fontSize: 10, color: '#6b6b6b' }}>▾</span>
+    <div ref={ref} className="nav-picker">
+      <button type="button" className="nav-market-btn" aria-expanded={open} aria-label={`${t.markets}: ${marketName(market)}`}
+        onClick={() => setOpen(o => !o)}>
+        <span aria-hidden="true">{market.flag}</span>
+        <span>{marketName(market)}</span>
+        <Chevron open={open} />
       </button>
       {open && (
-        <div style={{
-          position: 'absolute', top: 'calc(100% + 6px)', right: 0,
-          background: '#fff', border: '1px solid #e2ddd6', borderRadius: 10,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.1)', minWidth: 180, zIndex: 200,
-          overflow: 'hidden',
-        }}>
-          {MARKETS.map(m => (
-            <button key={m.key} onClick={() => pick(m)} style={{
-              width: '100%', textAlign: 'left',
-              display: 'flex', alignItems: 'center', gap: 10,
-              padding: '10px 14px', border: 'none', cursor: m.soon ? 'default' : 'pointer',
-              background: market.key === m.key ? '#e8f5ef' : '#fff',
-              fontSize: 13, fontWeight: 500,
-              color: m.soon ? '#b0b0b0' : '#1a1a1a',
-              transition: 'background 0.1s',
-            }}
-              onMouseEnter={e => { if (!m.soon) e.currentTarget.style.background = '#f7f5f0'; }}
-              onMouseLeave={e => { e.currentTarget.style.background = market.key === m.key ? '#e8f5ef' : '#fff'; }}
-            >
-              <span style={{ fontSize: 18 }}>{m.flag}</span>
-              <span style={{ flex: 1 }}>{m.label}</span>
-              {m.soon && <span style={{ fontSize: 10, color: '#b0b0b0', fontWeight: 600 }}>Soon</span>}
-              {market.key === m.key && !m.soon && <span style={{ fontSize: 11, color: '#1a8a5a' }}>✓</span>}
-            </button>
-          ))}
-          <RequestCountryRow />
+        <div className="nav-dropdown">
+          <MarketList t={t} onPicked={() => setOpen(false)} />
         </div>
       )}
     </div>
@@ -149,103 +150,60 @@ function RegionPicker() {
 }
 
 export default function Nav() {
-  const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  const { market, appUrl } = useMarket();
-  const isSV = market.key === 'sv';
+  const { market, appUrl, lang, marketName } = useMarket();
+  const t = T[lang];
+  // On a phone, one panel at a time under the bar: the pages, or the countries.
+  const [panel, setPanel] = useState(null);
+  const toggle = which => setPanel(p => (p === which ? null : which));
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', onScroll);
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
-
-  const links = isSV
-    ? [
-        { to: '/', label: 'Inicio' },
-        { to: '/about', label: 'Nosotros' },
-        { to: '/how-it-works', label: 'Cómo funciona' },
-        { to: '/contact', label: 'Contacto' },
-      ]
-    : [
-        { to: '/', label: 'Home' },
-        { to: '/about', label: 'About' },
-        { to: '/how-it-works', label: 'How it works' },
-        { to: '/contact', label: 'Contact' },
-      ];
+  useEffect(() => { setPanel(null); window.scrollTo(0, 0); }, [pathname]);
 
   return (
-    <nav style={{
-      position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
-      background: scrolled ? 'rgba(255,255,255,0.97)' : 'transparent',
-      backdropFilter: scrolled ? 'blur(10px)' : 'none',
-      borderBottom: scrolled ? '1px solid #e2ddd6' : 'none',
-      transition: 'all 0.25s',
-      padding: '0 24px',
-    }}>
-      <div style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 64 }}>
-        {/* Logo */}
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <img src="/ementor-logo.png" alt="eMentor" style={{ height: 32, width: 'auto' }} />
+    <header className="nav">
+      <div className="wrap nav-bar">
+        <Link to="/" className="nav-logo" aria-label="eMentor">
+          <img src="/ementor-logo.png" alt="eMentor" />
         </Link>
 
-        {/* Desktop links */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }} className="nav-desktop">
-          {links.map(l => (
-            <Link key={l.to} to={l.to} style={{
-              padding: '8px 14px', borderRadius: 8, fontSize: 14, fontWeight: 500,
-              color: pathname === l.to ? '#1a8a5a' : '#3d3d3d',
-              background: pathname === l.to ? '#e8f5ef' : 'transparent',
-              transition: 'all 0.15s',
-            }}>{l.label}</Link>
+        <nav className="nav-desktop" aria-label="eMentor">
+          {t.links.map(([to, label]) => (
+            <Link key={to} to={to} className={`nav-link${pathname === to ? ' nav-link-on' : ''}`}
+              aria-current={pathname === to ? 'page' : undefined}>{label}</Link>
           ))}
-          <RegionPicker />
-          <a href={appUrl()} className="btn-primary" style={{ marginLeft: 4, padding: '9px 20px', fontSize: 14 }}>
-            {isSV ? 'Usar la app →' : 'Try the app →'}
-          </a>
-        </div>
+          <DesktopPicker t={t} />
+          <a href={appUrl()} className="btn-primary nav-cta">{t.cta}</a>
+        </nav>
 
-        {/* Mobile hamburger */}
-        <button onClick={() => setOpen(o => !o)} className="nav-hamburger" style={{
-          display: 'none', flexDirection: 'column', gap: 5, background: 'none', border: 'none', cursor: 'pointer', padding: 4,
-        }}>
-          <span style={{ width: 22, height: 2, background: '#1a1a1a', borderRadius: 2, transition: 'all 0.2s', transform: open ? 'rotate(45deg) translateY(7px)' : 'none' }} />
-          <span style={{ width: 22, height: 2, background: '#1a1a1a', borderRadius: 2, opacity: open ? 0 : 1 }} />
-          <span style={{ width: 22, height: 2, background: '#1a1a1a', borderRadius: 2, transition: 'all 0.2s', transform: open ? 'rotate(-45deg) translateY(-7px)' : 'none' }} />
-        </button>
+        <div className="nav-mobile">
+          <button type="button" className="nav-market-btn" aria-expanded={panel === 'markets'}
+            aria-label={`${t.markets}: ${marketName(market)}`} onClick={() => toggle('markets')}>
+            <span aria-hidden="true">{market.flag}</span>
+            <Chevron open={panel === 'markets'} />
+          </button>
+          <button type="button" className="nav-burger" aria-expanded={panel === 'menu'} aria-label={t.menu}
+            onClick={() => toggle('menu')}>
+            <span className={panel === 'menu' ? 'nav-burger-x' : ''} aria-hidden="true"><i /><i /><i /></span>
+          </button>
+        </div>
       </div>
 
-      {/* Mobile menu */}
-      {open && (
-        <div style={{
-          background: '#fff', borderTop: '1px solid #e2ddd6',
-          padding: '16px 24px 24px',
-        }}>
-          {links.map(l => (
-            <Link key={l.to} to={l.to} style={{
-              display: 'block', padding: '12px 0', fontSize: 16, fontWeight: 500,
-              color: pathname === l.to ? '#1a8a5a' : '#1a1a1a',
-              borderBottom: '1px solid #f0ece6',
-            }}>{l.label}</Link>
-          ))}
-          <div style={{ padding: '16px 0 4px' }}>
-            <RegionPicker />
-          </div>
-          <a href={appUrl()} className="btn-primary" style={{ marginTop: 12, width: '100%', justifyContent: 'center' }}>
-            {isSV ? 'Usar la app →' : 'Try the app →'}
-          </a>
+      {panel === 'markets' && (
+        <div className="nav-panel">
+          <div className="wrap"><MarketList t={t} onPicked={() => setPanel(null)} /></div>
         </div>
       )}
-
-      <style>{`
-        @media (max-width: 768px) {
-          .nav-desktop { display: none !important; }
-          .nav-hamburger { display: flex !important; }
-        }
-      `}</style>
-    </nav>
+      {panel === 'menu' && (
+        <div className="nav-panel">
+          <nav className="wrap nav-menu" aria-label="eMentor">
+            {t.links.map(([to, label]) => (
+              <Link key={to} to={to} className={`nav-row${pathname === to ? ' nav-row-on' : ''}`}
+                aria-current={pathname === to ? 'page' : undefined}>{label}</Link>
+            ))}
+            <a href={appUrl()} className="btn-primary nav-menu-cta">{t.cta}</a>
+          </nav>
+        </div>
+      )}
+    </header>
   );
 }
