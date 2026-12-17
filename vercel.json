@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/(about|how-it-works|contact)", "destination": "/index.html" }
+  ]
+}
